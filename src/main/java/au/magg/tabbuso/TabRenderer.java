@@ -55,12 +55,10 @@ public final class TabRenderer {
     private final ArrayList<Row> rows = new ArrayList<>();
     private final ArrayList<Line> headerLines = new ArrayList<>();
     private final ArrayList<Line> footerLines = new ArrayList<>();
-    private final int maxPlayers = Math.min(PlayerBuffer.MAX_PLAYERS, Math.max(0, Integer.getInteger("tabbuso.maxPlayers", 0)));
-    private final int maxRows = Math.min(1000, Math.max(1, Integer.getInteger("tabbuso.maxRows", 40)));
-    private final int adaptiveDivisor = Math.min(1000, Math.max(1, Integer.getInteger("tabbuso.adaptiveDivisor", 5)));
-    private final boolean adaptive = Boolean.getBoolean("tabbuso.adaptive");
     private final boolean heads = Boolean.parseBoolean(System.getProperty("tabbuso.heads", "true"));
-    private final float preferredScale = readScale();
+    private final TabSettings.Store settingsStore = new TabSettings.Store(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("tabbuso.properties"));
+    private TabSettings lastSettings;
+    private float lastPreferredScale;
     private ClientPlayNetworkHandler connection;
     private ScoreboardObjective lastObjective;
     private Text lastHeader;
@@ -85,20 +83,10 @@ public final class TabRenderer {
         this.ordering = ordering;
         this.latency = latency;
         this.backend = NativeEngine.backend();
-        LOGGER.info("[Tabbuso renderer] replacement initialized backend={} maxRows={} maxPlayers={} preferredScale={}", backend.name(), maxRows, maxPlayers, preferredScale);
+        LOGGER.info("[Tabbuso renderer] replacement initialized backend={}", backend.name());
     }
 
-    private static float readScale() {
-        try {
-            float result = Float.parseFloat(System.getProperty("tabbuso.scale", "1.0"));
-            return Float.isFinite(result) ? Math.max(0.1f, Math.min(4.0f, result)) : 1.0f;
-        } catch (NumberFormatException error) {
-            return 1.0f;
-        }
-    }
-
-    private static Text overrideText(Text original, String property) {
-        String value = System.getProperty(property, "");
+    private static Text overrideText(Text original, String value) {
         return value.isEmpty() ? original : value.equals("null") ? null : Text.literal(value);
     }
 
@@ -134,8 +122,16 @@ public final class TabRenderer {
         fallbackLogged = false;
         long now = System.nanoTime();
         int height = context.getScaledWindowHeight();
-        if (fontEpoch == CachedTabText.epoch() && nextRefresh != 0 && now - nextRefresh < 0 && connection == network && lastObjective == objective && lastHeader == header && lastFooter == footer && screenWidth == width && screenHeight == height) {
+        var settings = settingsStore.current(now);
+        float preferredScale = settings.factor(client.getWindow().getScaleFactor());
+        boolean settingsChanged = !settings.equals(lastSettings);
+        if (!settingsChanged && fontEpoch == CachedTabText.epoch() && nextRefresh != 0 && now - nextRefresh < 0 && connection == network && lastObjective == objective && lastHeader == header && lastFooter == footer && screenWidth == width && screenHeight == height && lastPreferredScale == preferredScale) {
             return true;
+        }
+        if (settingsChanged) {
+            TabTextureCache.invalidate(this);
+            nextLog = 0;
+            lastSettings = settings;
         }
         fontEpoch = CachedTabText.epoch();
         connection = network;
@@ -144,13 +140,14 @@ public final class TabRenderer {
         lastFooter = footer;
         screenWidth = width;
         screenHeight = height;
+        lastPreferredScale = preferredScale;
         long start = System.nanoTime();
         if (profile != null) profile.collectBegin(start);
         entries.clear();
         entries.addAll(network.getListedPlayerListEntries());
         entries.sort(ordering);
         int available = entries.size();
-        int count = Math.min(PlayerBuffer.MAX_PLAYERS, maxPlayers == 0 ? available : Math.min(maxPlayers, available));
+        int count = settings.playerCount(available);
         if (entries.size() > count) entries.subList(count, entries.size()).clear();
         if (profile != null) profile.collectEnd(System.nanoTime(), count);
         drawHeads = heads && (client.isInSingleplayer() || network.getConnection().isEncrypted());
@@ -177,18 +174,18 @@ public final class TabRenderer {
             rows.add(new Row(entry, name, nw, score, sw, drawHeads ? entry.getSkinTextures() : null, spectator ? 0x90ffffff : 0xffffffff));
             buffer.set(i, nw, entry.getLatency(), spectator ? 1 : 0, entry.getListOrder());
         }
-        int limit = adaptive ? Math.max(1, (maxPlayers == 0 ? available : maxPlayers) / adaptiveDivisor) : maxRows;
+        int limit = settings.rowLimit(available, count);
         buffer.compute(backend, limit);
         cellWidth = Math.max(16, (drawHeads ? 9 : 0) + nameWidth + (scoreWidth == 0 ? 0 : scoreWidth + 4) + 13);
         gridWidth = buffer.columns() == 0 ? 0 : buffer.columns() * (cellWidth + GAP) - GAP;
         int wrapWidth = Math.max(1, Math.max(gridWidth, (int) ((width - 8) / preferredScale)));
-        int hw = makeLines(headerLines, overrideText(header, "tabbuso.header"), wrapWidth);
-        int fw = makeLines(footerLines, overrideText(footer, "tabbuso.footer"), wrapWidth);
+        int hw = makeLines(headerLines, overrideText(header, settings.customHeader()), wrapWidth);
+        int fw = makeLines(footerLines, overrideText(footer, settings.customFooter()), wrapWidth);
         contentWidth = Math.max(1, Math.max(gridWidth, Math.max(hw, fw)) + 2);
         gridY = headerLines.isEmpty() ? 0 : headerLines.size() * ROW_HEIGHT + 2;
         footerY = gridY + buffer.rows() * ROW_HEIGHT + (count == 0 ? 0 : 2);
         totalHeight = Math.max(1, footerY + footerLines.size() * ROW_HEIGHT + 2);
-        scale = Math.min(preferredScale, Math.min((width - 4f) / contentWidth, (height - 8f) / totalHeight));
+        scale = settings.autoFit() ? Math.min(preferredScale, Math.min((width - 4f) / contentWidth, (height - 8f) / totalHeight)) : preferredScale;
         long end = System.nanoTime();
         nextRefresh = end + REFRESH;
         textureGeneration++;
@@ -206,7 +203,7 @@ public final class TabRenderer {
             for (var line : footerLines) if (hasAnimation(line.text())) { animatedText = true; break; }
         }
         if (nextLog == 0 || end - nextLog >= 0) {
-            LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} scale={} buffer_bytes={} heads={} objective={}", backend.name(), count, buffer.columns(), buffer.rows(), (end - start) / 1000, scale, buffer.capacityBytes(), drawHeads, objective != null);
+            LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={}", backend.name(), count, buffer.columns(), buffer.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getScaleFactor(), settings.autoFit(), buffer.capacityBytes(), drawHeads, objective != null);
             CachedTabText.report();
             TabTextureCache.report();
             nextLog = end + 5_000_000_000L;
