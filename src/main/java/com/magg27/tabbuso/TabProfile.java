@@ -73,7 +73,7 @@ public final class TabProfile {
 
     private String report(boolean closed) {
         String result = null;
-        if (frames > 0) {
+        if (frames > 0 && (!closed || elapsedFrames >= 500_000_000L)) {
             result = String.format(Locale.ROOT,
                 "[Tabbuso profile] frames=%d fps=%.1f frame_avg_ms=%.3f tab_cpu_avg_ms=%.3f tab_cpu_max_ms=%.3f collect_avg_ms=%.3f collect_calls=%d players_avg=%.1f players_min=%d players_max=%d",
                 frames,

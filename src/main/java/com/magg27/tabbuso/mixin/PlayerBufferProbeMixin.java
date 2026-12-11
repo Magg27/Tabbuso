@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PlayerBufferProbeMixin {
     @Shadow @Final private MinecraftClient client;
     @Unique private static final Logger tabbuso$batchLogger = LoggerFactory.getLogger("Tabbuso");
-    @Unique private boolean tabbuso$batchEnabled = Boolean.parseBoolean(System.getProperty("tabbuso.batchProbe", "true"));
+    @Unique private boolean tabbuso$batchEnabled = Boolean.parseBoolean(System.getProperty("tabbuso.batchProbe", "false"));
     @Unique private PlayerBuffer tabbuso$buffer;
     @Unique private long tabbuso$lastSample;
 
