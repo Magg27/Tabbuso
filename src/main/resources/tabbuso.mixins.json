@@ -7,7 +7,9 @@
     "PlayerListProfileMixin",
     "PlayerBufferProbeMixin",
     "TabTextRendererMixin",
-    "TabFontManagerMixin"
+    "TabFontManagerMixin",
+    "TabTextureDrawAccessor",
+    "TabGuiRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

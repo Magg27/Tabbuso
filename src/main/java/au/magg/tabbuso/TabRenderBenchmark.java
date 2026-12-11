@@ -22,6 +22,10 @@ public final class TabRenderBenchmark {
         this.log = log;
     }
 
+    public boolean isEnabled() {
+        return enabled;
+    }
+
     public Mode begin(long now, int count) {
         if (!enabled || finished) return Mode.FULL;
         if (!started) {

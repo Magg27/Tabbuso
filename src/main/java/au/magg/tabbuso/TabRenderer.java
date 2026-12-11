@@ -40,6 +40,8 @@ public final class TabRenderer {
     private static final boolean BACKGROUNDS = Boolean.parseBoolean(System.getProperty("tabbuso.backgrounds", "true"));
     private static final boolean LATENCY = Boolean.parseBoolean(System.getProperty("tabbuso.latency", "true"));
     private long fontEpoch = -1;
+    private long textureGeneration;
+    private boolean animatedText;
     private final TabRenderBenchmark benchmark = new TabRenderBenchmark(
         Boolean.getBoolean("tabbuso.benchmark") || java.nio.file.Files.isRegularFile(java.nio.file.Path.of("config", "tabbuso-benchmark.flag")),
         LOGGER::info);
@@ -101,6 +103,7 @@ public final class TabRenderer {
     }
 
     public void invalidate() {
+        TabTextureCache.invalidate(this);
         benchmark.interrupt();
         nextRefresh = 0;
         if (connection != null) {
@@ -188,9 +191,24 @@ public final class TabRenderer {
         scale = Math.min(preferredScale, Math.min((width - 4f) / contentWidth, (height - 8f) / totalHeight));
         long end = System.nanoTime();
         nextRefresh = end + REFRESH;
+        textureGeneration++;
+        animatedText = false;
+        for (var row : rows) {
+            if (hasAnimation(row.name()) || hasAnimation(row.score())) {
+                animatedText = true;
+                break;
+            }
+        }
+        if (!animatedText) {
+            for (var line : headerLines) if (hasAnimation(line.text())) { animatedText = true; break; }
+        }
+        if (!animatedText) {
+            for (var line : footerLines) if (hasAnimation(line.text())) { animatedText = true; break; }
+        }
         if (nextLog == 0 || end - nextLog >= 0) {
             LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} scale={} buffer_bytes={} heads={} objective={}", backend.name(), count, buffer.columns(), buffer.rows(), (end - start) / 1000, scale, buffer.capacityBytes(), drawHeads, objective != null);
             CachedTabText.report();
+            TabTextureCache.report();
             nextLog = end + 5_000_000_000L;
         }
         return true;
@@ -218,12 +236,27 @@ public final class TabRenderer {
         }
     }
 
+    private static boolean hasAnimation(OrderedText text) {
+        return text != null && !text.accept((index, style, codePoint) -> !style.isObfuscated());
+    }
+
     public void draw(DrawContext context) {
         var mode = benchmark.begin(System.nanoTime(), rows.size());
-        if (mode == TabRenderBenchmark.Mode.NO_DRAW) {
+        try {
+            if (mode == TabRenderBenchmark.Mode.NO_DRAW) return;
+            if (!benchmark.isEnabled() && mode == TabRenderBenchmark.Mode.FULL &&
+                TabTextureCache.draw(client, context, this, textureGeneration, animatedText, this::drawFull)) return;
+            drawRaw(context, mode);
+        } finally {
             benchmark.end(System.nanoTime());
-            return;
         }
+    }
+
+    private void drawFull(DrawContext context) {
+        drawRaw(context, TabRenderBenchmark.Mode.FULL);
+    }
+
+    private void drawRaw(DrawContext context, TabRenderBenchmark.Mode mode) {
         var font = client.textRenderer;
         var matrices = context.getMatrices();
         matrices.pushMatrix();
@@ -254,7 +287,6 @@ public final class TabRenderer {
             drawLines(context, footerLines, footerY);
         } finally {
             matrices.popMatrix();
-            benchmark.end(System.nanoTime());
         }
     }
 }
