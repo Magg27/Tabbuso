@@ -40,6 +40,9 @@ public final class TabRenderer {
     private static final boolean BACKGROUNDS = Boolean.parseBoolean(System.getProperty("tabbuso.backgrounds", "true"));
     private static final boolean LATENCY = Boolean.parseBoolean(System.getProperty("tabbuso.latency", "true"));
     private long fontEpoch = -1;
+    private final TabRenderBenchmark benchmark = new TabRenderBenchmark(
+        Boolean.getBoolean("tabbuso.benchmark") || java.nio.file.Files.isRegularFile(java.nio.file.Path.of("config", "tabbuso-benchmark.flag")),
+        LOGGER::info);
     private final MinecraftClient client;
     private final PlayerListHud hud;
     private final Comparator<PlayerListEntry> ordering;
@@ -98,6 +101,7 @@ public final class TabRenderer {
     }
 
     public void invalidate() {
+        benchmark.interrupt();
         nextRefresh = 0;
         if (connection != null) {
             connection = null;
@@ -215,6 +219,11 @@ public final class TabRenderer {
     }
 
     public void draw(DrawContext context) {
+        var mode = benchmark.begin(System.nanoTime(), rows.size());
+        if (mode == TabRenderBenchmark.Mode.NO_DRAW) {
+            benchmark.end(System.nanoTime());
+            return;
+        }
         var font = client.textRenderer;
         var matrices = context.getMatrices();
         matrices.pushMatrix();
@@ -229,22 +238,23 @@ public final class TabRenderer {
             for (int i = 0; i < rows.size(); i++) {
                 int x = left + buffer.column(i) * (cellWidth + GAP);
                 int y = gridY + buffer.row(i) * ROW_HEIGHT;
-                if (BACKGROUNDS) context.fill(x, y, x + cellWidth, y + 8, 0x20ffffff);
+                if (BACKGROUNDS && mode != TabRenderBenchmark.Mode.NO_ROW_BACKGROUNDS) context.fill(x, y, x + cellWidth, y + 8, 0x20ffffff);
             }
             for (int i = 0; i < rows.size(); i++) {
                 var row = rows.get(i);
                 int x = left + buffer.column(i) * (cellWidth + GAP);
                 int y = gridY + buffer.row(i) * ROW_HEIGHT;
-                if (row.skin() != null) PlayerSkinDrawer.draw(context, row.skin(), x, y, 8);
-                if (NAMES) context.drawText(font, row.name(), x + (drawHeads ? 9 : 0), y, row.color(), SHADOW);
+                if (row.skin() != null && mode != TabRenderBenchmark.Mode.NO_HEADS) PlayerSkinDrawer.draw(context, row.skin(), x, y, 8);
+                if (NAMES && mode != TabRenderBenchmark.Mode.NO_NAMES) context.drawText(font, row.name(), x + (drawHeads ? 9 : 0), y, row.color(), SHADOW && mode != TabRenderBenchmark.Mode.NO_NAME_SHADOW);
                 if (row.score() != null && row.scoreWidth() > 0) {
                     context.drawText(font, row.score(), x + cellWidth - 13 - row.scoreWidth(), y, 0xffffffff, SHADOW);
                 }
-                if (LATENCY) latency.draw(context, cellWidth, x, y, row.entry());
+                if (LATENCY && mode != TabRenderBenchmark.Mode.NO_LATENCY) latency.draw(context, cellWidth, x, y, row.entry());
             }
             drawLines(context, footerLines, footerY);
         } finally {
             matrices.popMatrix();
+            benchmark.end(System.nanoTime());
         }
     }
 }
