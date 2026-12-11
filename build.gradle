@@ -3,7 +3,7 @@ plugins {
 }
 
 version = project.mod_version
-group = 'com.magg27'
+group = 'au.magg'
 
 base {
     archivesName = "Tabbuso-${project.minecraft_version}"

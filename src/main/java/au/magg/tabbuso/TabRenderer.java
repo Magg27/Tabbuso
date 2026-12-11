@@ -1,4 +1,4 @@
-package com.magg27.tabbuso;
+package au.magg.tabbuso;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -35,6 +35,11 @@ public final class TabRenderer {
     private static final long REFRESH = 250_000_000L;
     private static final int ROW_HEIGHT = 9;
     private static final int GAP = 5;
+    private static final boolean NAMES = Boolean.parseBoolean(System.getProperty("tabbuso.names", "true"));
+    private static final boolean SHADOW = Boolean.parseBoolean(System.getProperty("tabbuso.shadow", "true"));
+    private static final boolean BACKGROUNDS = Boolean.parseBoolean(System.getProperty("tabbuso.backgrounds", "true"));
+    private static final boolean LATENCY = Boolean.parseBoolean(System.getProperty("tabbuso.latency", "true"));
+    private long fontEpoch = -1;
     private final MinecraftClient client;
     private final PlayerListHud hud;
     private final Comparator<PlayerListEntry> ordering;
@@ -122,9 +127,10 @@ public final class TabRenderer {
         fallbackLogged = false;
         long now = System.nanoTime();
         int height = context.getScaledWindowHeight();
-        if (nextRefresh != 0 && now - nextRefresh < 0 && connection == network && lastObjective == objective && lastHeader == header && lastFooter == footer && screenWidth == width && screenHeight == height) {
+        if (fontEpoch == CachedTabText.epoch() && nextRefresh != 0 && now - nextRefresh < 0 && connection == network && lastObjective == objective && lastHeader == header && lastFooter == footer && screenWidth == width && screenHeight == height) {
             return true;
         }
+        fontEpoch = CachedTabText.epoch();
         connection = network;
         lastObjective = objective;
         lastHeader = header;
@@ -149,14 +155,14 @@ public final class TabRenderer {
         var format = objective == null ? null : objective.getNumberFormatOr(StyledNumberFormat.YELLOW);
         for (int i = 0; i < count; i++) {
             var entry = entries.get(i);
-            var name = hud.getPlayerName(entry).asOrderedText();
+            var name = CachedTabText.wrap(hud.getPlayerName(entry).asOrderedText());
             int nw = font.getWidth(name);
             boolean spectator = entry.getGameMode() == GameMode.SPECTATOR;
             OrderedText score = null;
             int sw = 0;
             if (objective != null && !spectator) {
                 var value = scoreboard.getScore(ScoreHolder.fromProfile(entry.getProfile()), objective);
-                score = ReadableScoreboardScore.getFormattedScore(value, format).asOrderedText();
+                score = CachedTabText.wrap(ReadableScoreboardScore.getFormattedScore(value, format).asOrderedText());
                 sw = font.getWidth(score);
             }
             nameWidth = Math.max(nameWidth, nw);
@@ -180,6 +186,7 @@ public final class TabRenderer {
         nextRefresh = end + REFRESH;
         if (nextLog == 0 || end - nextLog >= 0) {
             LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} scale={} buffer_bytes={} heads={} objective={}", backend.name(), count, buffer.columns(), buffer.rows(), (end - start) / 1000, scale, buffer.capacityBytes(), drawHeads, objective != null);
+            CachedTabText.report();
             nextLog = end + 5_000_000_000L;
         }
         return true;
@@ -192,7 +199,7 @@ public final class TabRenderer {
         int largest = 0;
         for (var line : font.wrapLines(text, maxWidth)) {
             int width = font.getWidth(line);
-            target.add(new Line(line, width));
+            target.add(new Line(CachedTabText.wrap(line), width));
             largest = Math.max(largest, width);
         }
         return largest;
@@ -203,7 +210,7 @@ public final class TabRenderer {
         context.fill(0, y - 1, contentWidth, y + lines.size() * ROW_HEIGHT, 0x80000000);
         for (int i = 0; i < lines.size(); i++) {
             var line = lines.get(i);
-            context.drawTextWithShadow(client.textRenderer, line.text(), (contentWidth - line.width()) / 2, y + i * ROW_HEIGHT, 0xffffffff);
+            context.drawText(client.textRenderer, line.text(), (contentWidth - line.width()) / 2, y + i * ROW_HEIGHT, 0xffffffff, SHADOW);
         }
     }
 
@@ -222,18 +229,18 @@ public final class TabRenderer {
             for (int i = 0; i < rows.size(); i++) {
                 int x = left + buffer.column(i) * (cellWidth + GAP);
                 int y = gridY + buffer.row(i) * ROW_HEIGHT;
-                context.fill(x, y, x + cellWidth, y + 8, 0x20ffffff);
+                if (BACKGROUNDS) context.fill(x, y, x + cellWidth, y + 8, 0x20ffffff);
             }
             for (int i = 0; i < rows.size(); i++) {
                 var row = rows.get(i);
                 int x = left + buffer.column(i) * (cellWidth + GAP);
                 int y = gridY + buffer.row(i) * ROW_HEIGHT;
                 if (row.skin() != null) PlayerSkinDrawer.draw(context, row.skin(), x, y, 8);
-                context.drawTextWithShadow(font, row.name(), x + (drawHeads ? 9 : 0), y, row.color());
+                if (NAMES) context.drawText(font, row.name(), x + (drawHeads ? 9 : 0), y, row.color(), SHADOW);
                 if (row.score() != null && row.scoreWidth() > 0) {
-                    context.drawTextWithShadow(font, row.score(), x + cellWidth - 13 - row.scoreWidth(), y, 0xffffffff);
+                    context.drawText(font, row.score(), x + cellWidth - 13 - row.scoreWidth(), y, 0xffffffff, SHADOW);
                 }
-                latency.draw(context, cellWidth, x, y, row.entry());
+                if (LATENCY) latency.draw(context, cellWidth, x, y, row.entry());
             }
             drawLines(context, footerLines, footerY);
         } finally {

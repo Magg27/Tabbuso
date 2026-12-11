@@ -1,7 +1,7 @@
-package com.magg27.tabbuso.mixin;
+package au.magg.tabbuso.mixin;
 
-import com.magg27.tabbuso.TabProfile;
-import com.magg27.tabbuso.TabRenderer;
+import au.magg.tabbuso.TabProfile;
+import au.magg.tabbuso.TabRenderer;
 import java.util.Comparator;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;

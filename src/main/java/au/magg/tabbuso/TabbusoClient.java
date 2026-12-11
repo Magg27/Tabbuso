@@ -1,4 +1,4 @@
-package com.magg27.tabbuso;
+package au.magg.tabbuso;
 
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;

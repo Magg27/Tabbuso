@@ -25,12 +25,12 @@ pub extern "C" fn tabbuso_layout(available: i32, maximum: i32, rows: i32, adapti
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_magg27_tabbuso_JniBackend_abiNative(_: *mut c_void, _: *mut c_void) -> i32 {
+pub extern "system" fn Java_au_magg_tabbuso_JniBackend_abiNative(_: *mut c_void, _: *mut c_void) -> i32 {
     tabbuso_abi_version()
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_magg27_tabbuso_JniBackend_layoutNative(_: *mut c_void, _: *mut c_void, available: i32, maximum: i32, rows: i32, adaptive: i32, divisor: i32) -> i64 {
+pub extern "system" fn Java_au_magg_tabbuso_JniBackend_layoutNative(_: *mut c_void, _: *mut c_void, available: i32, maximum: i32, rows: i32, adaptive: i32, divisor: i32) -> i64 {
     tabbuso_layout(available, maximum, rows, adaptive, divisor)
 }
 

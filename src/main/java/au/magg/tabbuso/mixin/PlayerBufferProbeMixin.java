@@ -1,7 +1,7 @@
-package com.magg27.tabbuso.mixin;
+package au.magg.tabbuso.mixin;
 
-import com.magg27.tabbuso.NativeEngine;
-import com.magg27.tabbuso.PlayerBuffer;
+import au.magg.tabbuso.NativeEngine;
+import au.magg.tabbuso.PlayerBuffer;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.PlayerListHud;

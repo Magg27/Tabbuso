@@ -1,4 +1,4 @@
-package com.magg27.tabbuso;
+package au.magg.tabbuso;
 
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;

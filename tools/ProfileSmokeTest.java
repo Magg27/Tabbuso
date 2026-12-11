@@ -1,4 +1,4 @@
-import com.magg27.tabbuso.TabProfile;
+import au.magg.tabbuso.TabProfile;
 
 public final class ProfileSmokeTest {
     public static void main(String[] args) {

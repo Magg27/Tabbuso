@@ -1,11 +1,13 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.magg27.tabbuso.mixin",
+  "package": "au.magg.tabbuso.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "PlayerListProfileMixin",
-    "PlayerBufferProbeMixin"
+    "PlayerBufferProbeMixin",
+    "TabTextRendererMixin",
+    "TabFontManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

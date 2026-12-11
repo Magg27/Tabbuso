@@ -1,4 +1,4 @@
-package com.magg27.tabbuso;
+package au.magg.tabbuso;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,7 +24,7 @@ public final class NativeEngine {
         }
         if (!requested.equals("jni") && Runtime.version().feature() >= 22) {
             try {
-                var type = Class.forName("com.magg27.tabbuso.PanamaBackend");
+                var type = Class.forName("au.magg.tabbuso.PanamaBackend");
                 return checked((Backend) type.getConstructor().newInstance());
             } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
                 if (requested.equals("panama")) {

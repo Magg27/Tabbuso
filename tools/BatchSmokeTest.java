@@ -1,5 +1,5 @@
-import com.magg27.tabbuso.NativeEngine;
-import com.magg27.tabbuso.PlayerBuffer;
+import au.magg.tabbuso.NativeEngine;
+import au.magg.tabbuso.PlayerBuffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 

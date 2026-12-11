@@ -1,4 +1,4 @@
-import com.magg27.tabbuso.NativeEngine;
+import au.magg.tabbuso.NativeEngine;
 
 public class NativeSmokeTest {
     public static void main(String[] args) {

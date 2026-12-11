@@ -1,4 +1,4 @@
-package com.magg27.tabbuso;
+package au.magg.tabbuso;
 
 public final class JniBackend implements Backend {
     private static native int abiNative();

@@ -53,7 +53,7 @@ pub unsafe extern "C" fn tabbuso_batch(address: *mut i32, capacity: i64, count: 
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "system" fn Java_com_magg27_tabbuso_JniBackend_batchNative(env: *mut *const *const c_void, _: *mut c_void, buffer: *mut c_void, count: i32, rows: i32) -> i64 {
+pub unsafe extern "system" fn Java_au_magg_tabbuso_JniBackend_batchNative(env: *mut *const *const c_void, _: *mut c_void, buffer: *mut c_void, count: i32, rows: i32) -> i64 {
     if env.is_null() || buffer.is_null() {
         return -1;
     }
