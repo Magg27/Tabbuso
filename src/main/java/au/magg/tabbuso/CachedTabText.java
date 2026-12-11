@@ -1,27 +1,27 @@
 package au.magg.tabbuso;
 
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.text.CharacterVisitor;
-import net.minecraft.text.OrderedText;
+import net.minecraft.client.gui.Font;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.FormattedCharSink;
 import org.slf4j.LoggerFactory;
 
-public final class CachedTabText implements OrderedText {
+public final class CachedTabText implements FormattedCharSequence {
     private static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("tabbuso.glyphCache", "true"));
     private static volatile long generation;
     private static long hits, misses;
-    private final OrderedText original;
-    private TextRenderer renderer;
-    private TextRenderer.GlyphDrawable drawable;
+    private final FormattedCharSequence original;
+    private Font renderer;
+    private Font.PreparedText drawable;
     private long fontGeneration;
     private float x, y;
     private int color, background;
     private boolean shadow, trackEmpty;
 
-    private CachedTabText(OrderedText original) {
+    private CachedTabText(FormattedCharSequence original) {
         this.original = original;
     }
 
-    public static OrderedText wrap(OrderedText text) {
+    public static FormattedCharSequence wrap(FormattedCharSequence text) {
         if (!ENABLED || !text.accept((index, style, codePoint) -> !style.isObfuscated())) return text;
         return new CachedTabText(text);
     }
@@ -34,11 +34,11 @@ public final class CachedTabText implements OrderedText {
         generation++;
     }
 
-    public boolean accept(CharacterVisitor visitor) {
+    public boolean accept(FormattedCharSink visitor) {
         return original.accept(visitor);
     }
 
-    public TextRenderer.GlyphDrawable get(TextRenderer font, float px, float py, int tint, boolean dropShadow, boolean track, int bg) {
+    public Font.PreparedText get(Font font, float px, float py, int tint, boolean dropShadow, boolean track, int bg) {
         if (drawable != null && fontGeneration == generation && renderer == font && x == px && y == py && color == tint && shadow == dropShadow && trackEmpty == track && background == bg) {
             hits++;
             return drawable;
@@ -47,7 +47,7 @@ public final class CachedTabText implements OrderedText {
         return null;
     }
 
-    public void put(TextRenderer font, float px, float py, int tint, boolean dropShadow, boolean track, int bg, TextRenderer.GlyphDrawable value) {
+    public void put(Font font, float px, float py, int tint, boolean dropShadow, boolean track, int bg, Font.PreparedText value) {
         renderer = font;
         x = px;
         y = py;

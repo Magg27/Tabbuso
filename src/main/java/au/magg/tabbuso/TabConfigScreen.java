@@ -4,11 +4,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 public final class TabConfigScreen extends Screen {
     private record Label(String text, int x, int y) {}
@@ -19,22 +19,22 @@ public final class TabConfigScreen extends Screen {
     private String error = "";
 
     public TabConfigScreen(Screen parent) {
-        super(Text.literal("Tabbuso Settings"));
+        super(Component.literal("Tabbuso Settings"));
         this.parent = parent;
         draft = TabConfigFile.values(new TabSettings.Store(path).current(System.nanoTime()));
     }
 
     private void field(String key, String label, int x, int y, int w, int h, int labelWidth, int length) {
-        labels.add(new Label(textRenderer.trimToWidth(label, labelWidth - 4), x, y + (h - 9) / 2));
-        var field = new TextFieldWidget(textRenderer, x + labelWidth, y, w - labelWidth, h, Text.literal(label));
+        labels.add(new Label(font.plainSubstrByWidth(label, labelWidth - 4), x, y + (h - 9) / 2));
+        var field = new EditBox(font, x + labelWidth, y, w - labelWidth, h, Component.literal(label));
         field.setMaxLength(length);
-        field.setText(draft.getProperty(key));
-        field.setChangedListener(value -> { draft.setProperty(key, value); error = ""; });
-        addDrawableChild(field);
+        field.setValue(draft.getProperty(key));
+        field.setResponder(value -> { draft.setProperty(key, value); error = ""; });
+        addRenderableWidget(field);
     }
 
-    private void button(String label, int x, int y, int w, int h, ButtonWidget.PressAction action) {
-        addDrawableChild(ButtonWidget.builder(Text.literal(label), action).dimensions(x, y, w, h).build());
+    private void button(String label, int x, int y, int w, int h, Button.OnPress action) {
+        addRenderableWidget(Button.builder(Component.literal(label), action).bounds(x, y, w, h).build());
     }
 
     private String modeLabel() { return "Layout: " + draft.getProperty("layoutMode"); }
@@ -63,43 +63,43 @@ public final class TabConfigScreen extends Screen {
             var modes = TabSettings.Mode.values();
             var current = TabSettings.Mode.valueOf(draft.getProperty("layoutMode"));
             draft.setProperty("layoutMode", modes[(current.ordinal() + 1) % modes.length].name());
-            b.setMessage(Text.literal(modeLabel()));
+            b.setMessage(Component.literal(modeLabel()));
             error = "";
         });
         button(fitLabel(), right, y + step, rightWidth, h, b -> {
             draft.setProperty("autoFit", Boolean.toString(!Boolean.parseBoolean(draft.getProperty("autoFit"))));
-            b.setMessage(Text.literal(fitLabel()));
+            b.setMessage(Component.literal(fitLabel()));
             error = "";
         });
         button("Reset", right, y + step * 4, rightWidth, h, b -> {
             draft = TabConfigFile.values(TabSettings.DEFAULT);
             error = "";
-            clearChildren();
+            clearWidgets();
             init();
         });
-        button("Cancel", right, y + step * 5, rightWidth, h, b -> close());
+        button("Cancel", right, y + step * 5, rightWidth, h, b -> onClose());
         button("Save", right, y + step * 6, rightWidth, h, b -> save());
     }
 
     private void save() {
         try {
             TabConfigFile.save(path, draft);
-            close();
+            onClose();
         } catch (Exception e) {
             error = e.getMessage() == null ? "Unable to save settings" : e.getMessage();
         }
     }
 
     @Override
-    public void close() { client.setScreen(parent); }
+    public void onClose() { minecraft.setScreen(parent); }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xe0181818);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 10, 0xffffffff);
-        for (var label : labels) context.drawTextWithShadow(textRenderer, label.text(), label.x(), label.y(), 0xffdddddd);
+        context.drawCenteredString(font, title, width / 2, 10, 0xffffffff);
+        for (var label : labels) context.drawString(font, label.text(), label.x(), label.y(), 0xffdddddd);
         String hint = error.isEmpty() ? "Scale/players: 0 = default/all. Header/footer: blank = server, null = hide." : error;
-        context.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(hint, Math.max(1, width - 12)), width / 2, height - 18, error.isEmpty() ? 0xffbbbbbb : 0xffff7777);
+        context.drawCenteredString(font, font.plainSubstrByWidth(hint, Math.max(1, width - 12)), width / 2, height - 18, error.isEmpty() ? 0xffbbbbbb : 0xffff7777);
         super.render(context, mouseX, mouseY, delta);
     }
 }

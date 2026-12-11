@@ -5,24 +5,24 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientCommandSource;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.network.chat.Component;
 
 public final class TabClientCommands {
     private TabClientCommands() {}
 
-    private static LiteralArgumentBuilder<ClientCommandSource> literal(String name) {
-        return LiteralArgumentBuilder.<ClientCommandSource>literal(name).executes(c -> execute(c.getInput()));
+    private static LiteralArgumentBuilder<ClientSuggestionProvider> literal(String name) {
+        return LiteralArgumentBuilder.<ClientSuggestionProvider>literal(name).executes(c -> execute(c.getInput()));
     }
 
-    public static void register(CommandDispatcher<ClientCommandSource> dispatcher) {
+    public static void register(CommandDispatcher<ClientSuggestionProvider> dispatcher) {
         if (dispatcher.getRoot().getChild("tabbuso") != null) return;
         var root = literal("tabbuso");
         for (String name : new String[]{"help", "config", "reset", "backend"}) root.then(literal(name));
         for (String name : new String[]{"scale", "maxplayers", "rows", "columns", "adaptive", "header", "footer"}) {
-            root.then(literal(name).then(RequiredArgumentBuilder.<ClientCommandSource, String>argument("value", StringArgumentType.greedyString()).executes(c -> execute(c.getInput()))));
+            root.then(literal(name).then(RequiredArgumentBuilder.<ClientSuggestionProvider, String>argument("value", StringArgumentType.greedyString()).executes(c -> execute(c.getInput()))));
         }
         root.then(literal("mode").then(literal("rows")).then(literal("columns")).then(literal("adaptive")));
         root.then(literal("autofit").then(literal("true")).then(literal("false")));
@@ -30,19 +30,19 @@ public final class TabClientCommands {
         dispatcher.register(root);
     }
 
-    private static Text message(String line, boolean failed) {
-        var text = Text.literal("[").formatted(Formatting.DARK_GRAY)
-            .append(Text.literal("Tabbuso").formatted(Formatting.AQUA, Formatting.BOLD))
-            .append(Text.literal("] ").formatted(Formatting.DARK_GRAY));
+    private static Component message(String line, boolean failed) {
+        var text = Component.literal("[").withStyle(ChatFormatting.DARK_GRAY)
+            .append(Component.literal("Tabbuso").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
+            .append(Component.literal("] ").withStyle(ChatFormatting.DARK_GRAY));
         if (failed) {
-            return text.append(Text.literal(line).formatted(Formatting.RED));
+            return text.append(Component.literal(line).withStyle(ChatFormatting.RED));
         }
         if (line.startsWith("Restored") || line.endsWith("restored to server default")) {
-            return text.append(Text.literal(line).formatted(Formatting.GREEN));
+            return text.append(Component.literal(line).withStyle(ChatFormatting.GREEN));
         }
         String[] fields = line.split(" \\| ");
         for (int i = 0; i < fields.length; i++) {
-            if (i != 0) text.append(Text.literal(" | ").formatted(Formatting.DARK_GRAY));
+            if (i != 0) text.append(Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY));
             String field = fields[i];
             int split = field.indexOf(" = ");
             int delimiter = 3;
@@ -51,35 +51,35 @@ public final class TabClientCommands {
                 delimiter = 2;
             }
             if (split > 0) {
-                text.append(Text.literal(field.substring(0, split)).formatted(Formatting.GRAY));
-                text.append(Text.literal(field.substring(split, split + delimiter)).formatted(Formatting.DARK_GRAY));
-                text.append(Text.literal(field.substring(split + delimiter)).formatted(Formatting.GREEN));
+                text.append(Component.literal(field.substring(0, split)).withStyle(ChatFormatting.GRAY));
+                text.append(Component.literal(field.substring(split, split + delimiter)).withStyle(ChatFormatting.DARK_GRAY));
+                text.append(Component.literal(field.substring(split + delimiter)).withStyle(ChatFormatting.GREEN));
             } else {
-                text.append(Text.literal(field).formatted(Formatting.WHITE));
+                text.append(Component.literal(field).withStyle(ChatFormatting.WHITE));
             }
         }
         return text;
     }
 
     public static int execute(String command) {
-        var client = MinecraftClient.getInstance();
-        if (!client.isOnThread()) {
+        var client = Minecraft.getInstance();
+        if (!client.isSameThread()) {
             client.execute(() -> execute(command));
             return 1;
         }
         try {
             if (command.strip().equals("tabbuso backend")) {
                 var backend = NativeEngine.backend();
-                client.inGameHud.getChatHud().addMessage(message("Backend: " + backend.name() + " | ABI: " + backend.abiVersion() + " | Java: " + Runtime.version(), false));
+                client.gui.getChat().addMessage(message("Backend: " + backend.name() + " | ABI: " + backend.abiVersion() + " | Java: " + Runtime.version(), false));
                 return 1;
             }
             var path = FabricLoader.getInstance().getConfigDir().resolve("tabbuso.properties");
             for (String line : TabCommandConfig.run(path, command).split("\\R")) {
-                client.inGameHud.getChatHud().addMessage(message(line, false));
+                client.gui.getChat().addMessage(message(line, false));
             }
             return 1;
         } catch (Exception error) {
-            client.inGameHud.getChatHud().addMessage(message(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage(), true));
+            client.gui.getChat().addMessage(message(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage(), true));
             return 0;
         }
     }

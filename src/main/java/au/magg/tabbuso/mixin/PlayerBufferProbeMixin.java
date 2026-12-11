@@ -3,10 +3,10 @@ package au.magg.tabbuso.mixin;
 import au.magg.tabbuso.NativeEngine;
 import au.magg.tabbuso.PlayerBuffer;
 import java.util.List;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.hud.PlayerListHud;
-import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.world.GameMode;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.world.level.GameType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Final;
@@ -17,16 +17,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(PlayerListHud.class)
+@Mixin(PlayerTabOverlay.class)
 public abstract class PlayerBufferProbeMixin {
-    @Shadow @Final private MinecraftClient client;
+    @Shadow @Final private Minecraft minecraft;
     @Unique private static final Logger tabbuso$batchLogger = LoggerFactory.getLogger("Tabbuso");
     @Unique private boolean tabbuso$batchEnabled = Boolean.parseBoolean(System.getProperty("tabbuso.batchProbe", "false"));
     @Unique private PlayerBuffer tabbuso$buffer;
     @Unique private long tabbuso$lastSample;
 
-    @Inject(method = "collectPlayerEntries", at = @At("RETURN"))
-    private void tabbuso$probe(CallbackInfoReturnable<List<PlayerListEntry>> cir) {
+    @Inject(method = "getPlayerInfos", at = @At("RETURN"))
+    private void tabbuso$probe(CallbackInfoReturnable<List<PlayerInfo>> cir) {
         if (!tabbuso$batchEnabled) {
             return;
         }
@@ -45,14 +45,14 @@ public abstract class PlayerBufferProbeMixin {
                 tabbuso$buffer = new PlayerBuffer();
             }
             var backend = NativeEngine.backend();
-            var hud = (PlayerListHud) (Object) this;
+            var hud = (PlayerTabOverlay) (Object) this;
             long start = System.nanoTime();
             tabbuso$buffer.prepare(count);
             int i = 0;
             for (var entry : entries) {
-                int width = client.textRenderer.getWidth(hud.getPlayerName(entry));
-                int flags = entry.getGameMode() == GameMode.SPECTATOR ? 1 : 0;
-                tabbuso$buffer.set(i++, width, entry.getLatency(), flags, entry.getListOrder());
+                int width = minecraft.font.width(hud.getNameForDisplay(entry));
+                int flags = entry.getGameMode() == GameType.SPECTATOR ? 1 : 0;
+                tabbuso$buffer.set(i++, width, entry.getLatency(), flags, entry.getTabListOrder());
             }
             long packed = System.nanoTime();
             tabbuso$buffer.compute(backend, 40);

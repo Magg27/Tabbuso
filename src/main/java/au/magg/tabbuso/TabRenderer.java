@@ -3,33 +3,33 @@ package au.magg.tabbuso;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.PlayerSkinDrawer;
-import net.minecraft.client.gui.hud.PlayerListHud;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.entity.player.SkinTextures;
-import net.minecraft.scoreboard.ReadableScoreboardScore;
-import net.minecraft.scoreboard.ScoreHolder;
-import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.scoreboard.ScoreboardCriterion;
-import net.minecraft.scoreboard.ScoreboardObjective;
-import net.minecraft.scoreboard.number.StyledNumberFormat;
-import net.minecraft.text.OrderedText;
-import net.minecraft.text.Text;
-import net.minecraft.world.GameMode;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.numbers.StyledFormat;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.ReadOnlyScoreInfo;
+import net.minecraft.world.scores.ScoreHolder;
+import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class TabRenderer {
     @FunctionalInterface
     public interface LatencyDrawer {
-        void draw(DrawContext context, int width, int x, int y, PlayerListEntry entry);
+        void draw(GuiGraphics context, int width, int x, int y, PlayerInfo entry);
     }
 
-    private record Row(PlayerListEntry entry, OrderedText name, int nameWidth, OrderedText score, int scoreWidth, SkinTextures skin, int color) {}
-    private record Line(OrderedText text, int width) {}
+    private record Row(PlayerInfo entry, FormattedCharSequence name, int nameWidth, FormattedCharSequence score, int scoreWidth, PlayerSkin skin, int color) {}
+    private record Line(FormattedCharSequence text, int width) {}
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Tabbuso");
     private static final long REFRESH = 250_000_000L;
@@ -45,13 +45,13 @@ public final class TabRenderer {
     private final TabRenderBenchmark benchmark = new TabRenderBenchmark(
         Boolean.getBoolean("tabbuso.benchmark") || java.nio.file.Files.isRegularFile(java.nio.file.Path.of("config", "tabbuso-benchmark.flag")),
         LOGGER::info);
-    private final MinecraftClient client;
-    private final PlayerListHud hud;
-    private final Comparator<PlayerListEntry> ordering;
+    private final Minecraft client;
+    private final PlayerTabOverlay hud;
+    private final Comparator<PlayerInfo> ordering;
     private final LatencyDrawer latency;
     private final Backend backend;
     private final PlayerBuffer buffer = new PlayerBuffer();
-    private final ArrayList<PlayerListEntry> entries = new ArrayList<>();
+    private final ArrayList<PlayerInfo> entries = new ArrayList<>();
     private final ArrayList<Row> rows = new ArrayList<>();
     private final ArrayList<Line> headerLines = new ArrayList<>();
     private final ArrayList<Line> footerLines = new ArrayList<>();
@@ -59,10 +59,10 @@ public final class TabRenderer {
     private final TabSettings.Store settingsStore = new TabSettings.Store(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("tabbuso.properties"));
     private TabSettings lastSettings;
     private float lastPreferredScale;
-    private ClientPlayNetworkHandler connection;
-    private ScoreboardObjective lastObjective;
-    private Text lastHeader;
-    private Text lastFooter;
+    private ClientPacketListener connection;
+    private Objective lastObjective;
+    private Component lastHeader;
+    private Component lastFooter;
     private long nextRefresh;
     private long nextLog;
     private int screenWidth;
@@ -77,7 +77,7 @@ public final class TabRenderer {
     private boolean drawHeads;
     private boolean fallbackLogged;
 
-    public TabRenderer(MinecraftClient client, PlayerListHud hud, Comparator<PlayerListEntry> ordering, LatencyDrawer latency) {
+    public TabRenderer(Minecraft client, PlayerTabOverlay hud, Comparator<PlayerInfo> ordering, LatencyDrawer latency) {
         this.client = client;
         this.hud = hud;
         this.ordering = ordering;
@@ -86,8 +86,8 @@ public final class TabRenderer {
         LOGGER.info("[Tabbuso renderer] replacement initialized backend={}", backend.name());
     }
 
-    private static Text overrideText(Text original, String value) {
-        return value.isEmpty() ? original : value.equals("null") ? null : Text.literal(value);
+    private static Component overrideText(Component original, String value) {
+        return value.isEmpty() ? original : value.equals("null") ? null : Component.literal(value);
     }
 
     public void invalidate() {
@@ -106,12 +106,12 @@ public final class TabRenderer {
         }
     }
 
-    public boolean prepare(DrawContext context, int width, Scoreboard scoreboard, ScoreboardObjective objective, Text header, Text footer, TabProfile profile) {
-        var network = client.getNetworkHandler();
-        if (network == null || width <= 4 || context.getScaledWindowHeight() <= 8) {
+    public boolean prepare(GuiGraphics context, int width, Scoreboard scoreboard, Objective objective, Component header, Component footer, TabProfile profile) {
+        var network = client.getConnection();
+        if (network == null || width <= 4 || context.guiHeight() <= 8) {
             return false;
         }
-        if (objective != null && objective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
+        if (objective != null && objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
             if (!fallbackLogged) {
                 LOGGER.info("[Tabbuso renderer] vanilla fallback: heart objective not implemented");
                 fallbackLogged = true;
@@ -121,9 +121,9 @@ public final class TabRenderer {
         }
         fallbackLogged = false;
         long now = System.nanoTime();
-        int height = context.getScaledWindowHeight();
+        int height = context.guiHeight();
         var settings = settingsStore.current(now);
-        float preferredScale = settings.factor(client.getWindow().getScaleFactor());
+        float preferredScale = settings.factor(client.getWindow().getGuiScale());
         boolean settingsChanged = !settings.equals(lastSettings);
         if (!settingsChanged && fontEpoch == CachedTabText.epoch() && nextRefresh != 0 && now - nextRefresh < 0 && connection == network && lastObjective == objective && lastHeader == header && lastFooter == footer && screenWidth == width && screenHeight == height && lastPreferredScale == preferredScale) {
             return true;
@@ -144,35 +144,35 @@ public final class TabRenderer {
         long start = System.nanoTime();
         if (profile != null) profile.collectBegin(start);
         entries.clear();
-        entries.addAll(network.getListedPlayerListEntries());
+        entries.addAll(network.getListedOnlinePlayers());
         entries.sort(ordering);
         int available = entries.size();
         int count = settings.playerCount(available);
         if (entries.size() > count) entries.subList(count, entries.size()).clear();
         if (profile != null) profile.collectEnd(System.nanoTime(), count);
-        drawHeads = heads && (client.isInSingleplayer() || network.getConnection().isEncrypted());
-        var font = client.textRenderer;
+        drawHeads = heads && (client.isLocalServer() || network.getConnection().isEncrypted());
+        var font = client.font;
         rows.clear();
         buffer.prepare(count);
         int nameWidth = 0;
         int scoreWidth = 0;
-        var format = objective == null ? null : objective.getNumberFormatOr(StyledNumberFormat.YELLOW);
+        var format = objective == null ? null : objective.numberFormatOrDefault(StyledFormat.PLAYER_LIST_DEFAULT);
         for (int i = 0; i < count; i++) {
             var entry = entries.get(i);
-            var name = CachedTabText.wrap(hud.getPlayerName(entry).asOrderedText());
-            int nw = font.getWidth(name);
-            boolean spectator = entry.getGameMode() == GameMode.SPECTATOR;
-            OrderedText score = null;
+            var name = CachedTabText.wrap(hud.getNameForDisplay(entry).getVisualOrderText());
+            int nw = font.width(name);
+            boolean spectator = entry.getGameMode() == GameType.SPECTATOR;
+            FormattedCharSequence score = null;
             int sw = 0;
             if (objective != null && !spectator) {
-                var value = scoreboard.getScore(ScoreHolder.fromProfile(entry.getProfile()), objective);
-                score = CachedTabText.wrap(ReadableScoreboardScore.getFormattedScore(value, format).asOrderedText());
-                sw = font.getWidth(score);
+                var value = scoreboard.getPlayerScoreInfo(ScoreHolder.fromGameProfile(entry.getProfile()), objective);
+                score = CachedTabText.wrap(ReadOnlyScoreInfo.safeFormatValue(value, format).getVisualOrderText());
+                sw = font.width(score);
             }
             nameWidth = Math.max(nameWidth, nw);
             scoreWidth = Math.max(scoreWidth, sw);
-            rows.add(new Row(entry, name, nw, score, sw, drawHeads ? entry.getSkinTextures() : null, spectator ? 0x90ffffff : 0xffffffff));
-            buffer.set(i, nw, entry.getLatency(), spectator ? 1 : 0, entry.getListOrder());
+            rows.add(new Row(entry, name, nw, score, sw, drawHeads ? entry.getSkin() : null, spectator ? 0x90ffffff : 0xffffffff));
+            buffer.set(i, nw, entry.getLatency(), spectator ? 1 : 0, entry.getTabListOrder());
         }
         int limit = settings.rowLimit(available, count);
         buffer.compute(backend, limit);
@@ -203,7 +203,7 @@ public final class TabRenderer {
             for (var line : footerLines) if (hasAnimation(line.text())) { animatedText = true; break; }
         }
         if (nextLog == 0 || end - nextLog >= 0) {
-            LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={}", backend.name(), count, buffer.columns(), buffer.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getScaleFactor(), settings.autoFit(), buffer.capacityBytes(), drawHeads, objective != null);
+            LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={}", backend.name(), count, buffer.columns(), buffer.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getGuiScale(), settings.autoFit(), buffer.capacityBytes(), drawHeads, objective != null);
             CachedTabText.report();
             TabTextureCache.report();
             nextLog = end + 5_000_000_000L;
@@ -211,33 +211,33 @@ public final class TabRenderer {
         return true;
     }
 
-    private int makeLines(ArrayList<Line> target, Text text, int maxWidth) {
+    private int makeLines(ArrayList<Line> target, Component text, int maxWidth) {
         target.clear();
         if (text == null) return 0;
-        var font = client.textRenderer;
+        var font = client.font;
         int largest = 0;
-        for (var line : font.wrapLines(text, maxWidth)) {
-            int width = font.getWidth(line);
+        for (var line : font.split(text, maxWidth)) {
+            int width = font.width(line);
             target.add(new Line(CachedTabText.wrap(line), width));
             largest = Math.max(largest, width);
         }
         return largest;
     }
 
-    private void drawLines(DrawContext context, List<Line> lines, int y) {
+    private void drawLines(GuiGraphics context, List<Line> lines, int y) {
         if (lines.isEmpty()) return;
         context.fill(0, y - 1, contentWidth, y + lines.size() * ROW_HEIGHT, 0x80000000);
         for (int i = 0; i < lines.size(); i++) {
             var line = lines.get(i);
-            context.drawText(client.textRenderer, line.text(), (contentWidth - line.width()) / 2, y + i * ROW_HEIGHT, 0xffffffff, SHADOW);
+            context.drawString(client.font, line.text(), (contentWidth - line.width()) / 2, y + i * ROW_HEIGHT, 0xffffffff, SHADOW);
         }
     }
 
-    private static boolean hasAnimation(OrderedText text) {
+    private static boolean hasAnimation(FormattedCharSequence text) {
         return text != null && !text.accept((index, style, codePoint) -> !style.isObfuscated());
     }
 
-    public void draw(DrawContext context) {
+    public void draw(GuiGraphics context) {
         var mode = benchmark.begin(System.nanoTime(), rows.size());
         try {
             if (mode == TabRenderBenchmark.Mode.NO_DRAW) return;
@@ -249,13 +249,13 @@ public final class TabRenderer {
         }
     }
 
-    private void drawFull(DrawContext context) {
+    private void drawFull(GuiGraphics context) {
         drawRaw(context, TabRenderBenchmark.Mode.FULL);
     }
 
-    private void drawRaw(DrawContext context, TabRenderBenchmark.Mode mode) {
-        var font = client.textRenderer;
-        var matrices = context.getMatrices();
+    private void drawRaw(GuiGraphics context, TabRenderBenchmark.Mode mode) {
+        var font = client.font;
+        var matrices = context.pose();
         matrices.pushMatrix();
         try {
             matrices.translate((screenWidth - contentWidth * scale) / 2f, 5f);
@@ -274,10 +274,10 @@ public final class TabRenderer {
                 var row = rows.get(i);
                 int x = left + buffer.column(i) * (cellWidth + GAP);
                 int y = gridY + buffer.row(i) * ROW_HEIGHT;
-                if (row.skin() != null && mode != TabRenderBenchmark.Mode.NO_HEADS) PlayerSkinDrawer.draw(context, row.skin(), x, y, 8);
-                if (NAMES && mode != TabRenderBenchmark.Mode.NO_NAMES) context.drawText(font, row.name(), x + (drawHeads ? 9 : 0), y, row.color(), SHADOW && mode != TabRenderBenchmark.Mode.NO_NAME_SHADOW);
+                if (row.skin() != null && mode != TabRenderBenchmark.Mode.NO_HEADS) PlayerFaceRenderer.draw(context, row.skin(), x, y, 8);
+                if (NAMES && mode != TabRenderBenchmark.Mode.NO_NAMES) context.drawString(font, row.name(), x + (drawHeads ? 9 : 0), y, row.color(), SHADOW && mode != TabRenderBenchmark.Mode.NO_NAME_SHADOW);
                 if (row.score() != null && row.scoreWidth() > 0) {
-                    context.drawText(font, row.score(), x + cellWidth - 13 - row.scoreWidth(), y, 0xffffffff, SHADOW);
+                    context.drawString(font, row.score(), x + cellWidth - 13 - row.scoreWidth(), y, 0xffffffff, SHADOW);
                 }
                 if (LATENCY && mode != TabRenderBenchmark.Mode.NO_LATENCY) latency.draw(context, cellWidth, x, y, row.entry());
             }
