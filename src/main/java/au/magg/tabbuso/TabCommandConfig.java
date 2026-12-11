@@ -28,7 +28,7 @@ public final class TabCommandConfig {
         String action = parts[0].toLowerCase(Locale.ROOT);
         String value = parts.length == 2 ? parts[1] : "";
         if (action.isEmpty() || action.equals("help")) {
-            return "Commands: /tabbuso config | scale | maxplayers | rows | columns | adaptive | mode | autofit | header | footer | clear | reset\nUse /tabbuso <option> to inspect it, or /tabbuso <option> <value> to change it. Rows, columns and adaptive select their respective layout modes.";
+            return "Commands: /tabbuso config | backend | scale | maxplayers | rows | columns | adaptive | mode | autofit | header | footer | clear | reset\nUse /tabbuso <option> to inspect it, or /tabbuso <option> <value> to change it. Rows, columns and adaptive select their respective layout modes.";
         }
         if (action.equals("reset")) {
             if (!value.isBlank()) throw new IllegalArgumentException("Usage: /tabbuso reset");
