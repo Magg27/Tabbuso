@@ -3,6 +3,11 @@
   "minVersion": "0.8",
   "package": "com.magg27.tabbuso.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerListProfileMixin"],
-  "injectors": {"defaultRequire": 1}
+  "client": [
+    "PlayerListProfileMixin",
+    "PlayerBufferProbeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

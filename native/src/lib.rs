@@ -1,4 +1,5 @@
 use std::ffi::c_void;
+mod batch;
 
 fn layout(available: i32, maximum: i32, rows: i32, adaptive: i32, divisor: i32) -> i64 {
     let available = available.max(0);
@@ -15,7 +16,7 @@ fn layout(available: i32, maximum: i32, rows: i32, adaptive: i32, divisor: i32) 
 
 #[unsafe(no_mangle)]
 pub extern "C" fn tabbuso_abi_version() -> i32 {
-    1
+    2
 }
 
 #[unsafe(no_mangle)]

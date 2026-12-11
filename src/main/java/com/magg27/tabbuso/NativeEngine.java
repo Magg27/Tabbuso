@@ -40,7 +40,7 @@ public final class NativeEngine {
     }
 
     private static Backend checked(Backend backend) {
-        if (backend.abiVersion() != 1) {
+        if (backend.abiVersion() != 2) {
             throw new IllegalStateException("Unsupported native ABI");
         }
         return backend;
