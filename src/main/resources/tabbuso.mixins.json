@@ -9,7 +9,8 @@
     "TabTextRendererMixin",
     "TabFontManagerMixin",
     "TabTextureDrawAccessor",
-    "TabGuiRendererMixin"
+    "TabGuiRendererMixin",
+    "TabClientCommandMixin"
   ],
   "injectors": {
     "defaultRequire": 1
