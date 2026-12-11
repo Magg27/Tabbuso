@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "tabbuso",
+  "version": "${version}",
+  "name": "Tabbuso",
+  "description": "A native-powered Minecraft player list renderer.",
+  "authors": ["Magg27"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.magg27.tabbuso.TabbusoClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}

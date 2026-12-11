@@ -1,0 +1,61 @@
+plugins {
+    id 'fabric-loom' version '1.15-SNAPSHOT'
+}
+
+version = project.mod_version
+group = 'com.magg27'
+
+base {
+    archivesName = "Tabbuso-${project.minecraft_version}"
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.named('compileJava', JavaCompile) {
+    options.release = 21
+}
+
+def panamaOutput = layout.buildDirectory.dir('classes/panama')
+
+def compilePanama = tasks.register('compilePanama', JavaCompile) {
+    dependsOn tasks.named('compileJava')
+    source = fileTree('src/panama/java') { include '**/*.java' }
+    classpath = files(tasks.named('compileJava', JavaCompile).flatMap { it.destinationDirectory })
+    destinationDirectory = panamaOutput
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    options.release = 22
+}
+
+sourceSets.main.output.dir([builtBy: compilePanama], panamaOutput)
+
+def nativeLibrary = layout.projectDirectory.file('native/target/release/libtabbuso.so')
+
+tasks.register('buildNative', Exec) {
+    workingDir 'native'
+    commandLine 'cargo', 'build', '--release', '--locked'
+    inputs.files(fileTree('native/src'), 'native/Cargo.toml', 'native/Cargo.lock')
+    outputs.file(nativeLibrary)
+}
+
+tasks.named('processResources') {
+    dependsOn tasks.named('buildNative')
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand(version: project.version)
+    }
+    from(nativeLibrary) {
+        into 'natives/linux-x86_64'
+    }
+}
