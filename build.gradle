@@ -9,7 +9,15 @@ base {
     archivesName = "Tabbuso-${project.minecraft_version}"
 }
 
+repositories {
+    maven {
+        url = 'https://maven.terraformersmc.com/releases/'
+        content { includeGroup 'com.terraformersmc' }
+    }
+}
+
 dependencies {
+    modCompileOnly('com.terraformersmc:modmenu:17.0.0-beta.2') { transitive = false }
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"

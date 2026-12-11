@@ -182,8 +182,8 @@ public final class TabRenderer {
         int hw = makeLines(headerLines, overrideText(header, settings.customHeader()), wrapWidth);
         int fw = makeLines(footerLines, overrideText(footer, settings.customFooter()), wrapWidth);
         contentWidth = Math.max(1, Math.max(gridWidth, Math.max(hw, fw)) + 2);
-        gridY = headerLines.isEmpty() ? 0 : headerLines.size() * ROW_HEIGHT + 2;
-        footerY = gridY + buffer.rows() * ROW_HEIGHT + (count == 0 ? 0 : 2);
+        gridY = headerLines.isEmpty() ? 0 : headerLines.size() * ROW_HEIGHT + 1;
+        footerY = gridY + buffer.rows() * ROW_HEIGHT + (count == 0 ? 0 : 1);
         totalHeight = Math.max(1, footerY + footerLines.size() * ROW_HEIGHT + 2);
         scale = settings.autoFit() ? Math.min(preferredScale, Math.min((width - 4f) / contentWidth, (height - 8f) / totalHeight)) : preferredScale;
         long end = System.nanoTime();
