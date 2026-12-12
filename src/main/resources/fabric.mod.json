@@ -3,9 +3,14 @@
   "id": "tabbuso",
   "version": "${version}",
   "name": "Tabbuso",
-  "description": "A high-performance player list renderer with Rust-powered layouts, GPU texture caching and fully customisable tab settings.",
+  "description": "Tabbuso is a highly performant & customisable Fabric mod for Minecraft.",
   "authors": [
-    "Magg27"
+    {
+      "name": "Magg27",
+      "contact": {
+        "homepage": "https://github.com/Magg27"
+      }
+    }
   ],
   "environment": "client",
   "entrypoints": {
@@ -23,5 +28,21 @@
   },
   "mixins": [
     "tabbuso.mixins.json"
-  ]
+  ],
+  "contact": {
+    "homepage": "https://github.com/Magg27/Tabbuso",
+    "sources": "https://github.com/Magg27/Tabbuso",
+    "issues": "https://github.com/Magg27/Tabbuso/issues"
+  },
+  "license": "GPL-3.0-only",
+  "custom": {
+    "modmenu": {
+      "links": {
+        "tabbuso.link.project": "https://github.com/Magg27/Tabbuso",
+        "tabbuso.link.author": "https://github.com/Magg27",
+        "tabbuso.link.issues": "https://github.com/Magg27/Tabbuso/issues",
+        "tabbuso.link.license": "https://www.gnu.org/licenses/gpl-3.0.html"
+      }
+    }
+  }
 }

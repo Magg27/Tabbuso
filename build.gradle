@@ -78,3 +78,7 @@ tasks.named('processResources') {
         from(nativeLibrary) { into "natives/${nativePlatform}-${nativeCpu}" }
     }
 }
+
+tasks.named('jar') {
+    from(rootProject.file('LICENSE'))
+}
