@@ -28,7 +28,7 @@ public final class TabCommandConfig {
         String action = parts[0].toLowerCase(Locale.ROOT);
         String value = parts.length == 2 ? parts[1] : "";
         if (action.isEmpty() || action.equals("help")) {
-            return "Commands: /tabbuso config | backend | scale | maxplayers | rows | columns | adaptive | mode | autofit | header | footer | clear | reset\nUse /tabbuso <option> to inspect it, or /tabbuso <option> <value> to change it. Rows, columns and adaptive select their respective layout modes.";
+            return "Commands: /tabbuso config | backend | scale | maxplayers | rows | columns | adaptive | mode | autofit | horizontal | vertical | header | footer | clear | reset\nUse /tabbuso <option> to inspect it, or /tabbuso <option> <value> to change it. Rows, columns and adaptive select their respective layout modes.";
         }
         if (action.equals("reset")) {
             if (!value.isBlank()) throw new IllegalArgumentException("Usage: /tabbuso reset");
@@ -39,7 +39,7 @@ public final class TabCommandConfig {
         var p = TabConfigFile.values(settings);
         if (action.equals("config")) {
             if (!value.isBlank()) throw new IllegalArgumentException("Usage: /tabbuso config");
-            return "Scale: " + settings.tabGuiScale() + " | Max players: " + settings.maxCount() + " | Layout: " + settings.layoutMode() + "\nRows: " + settings.maxRows() + " | Columns: " + settings.columns() + " | Adaptive divisor: " + settings.adaptiveDivisor() + " | Auto fit: " + settings.autoFit() + "\nHeader: " + display(settings.customHeader()) + " | Footer: " + display(settings.customFooter());
+            return "Scale: " + settings.tabGuiScale() + " | Max players: " + settings.maxCount() + " | Layout: " + settings.layoutMode() + "\nRows: " + settings.maxRows() + " | Columns: " + settings.columns() + " | Adaptive divisor: " + settings.adaptiveDivisor() + " | Auto fit: " + settings.autoFit() + "\nHorizontal: " + settings.horizontal() + " | Vertical: " + settings.vertical() + "\nHeader: " + display(settings.customHeader()) + " | Footer: " + display(settings.customFooter());
         }
         if (action.equals("clear")) {
             String key = switch (value.trim().toLowerCase(Locale.ROOT)) {
@@ -59,6 +59,8 @@ public final class TabCommandConfig {
             case "adaptive" -> "adaptiveDivisor";
             case "mode" -> "layoutMode";
             case "autofit" -> "autoFit";
+            case "horizontal" -> "horizontal";
+            case "vertical" -> "vertical";
             case "header" -> "customHeader";
             case "footer" -> "customFooter";
             default -> throw new IllegalArgumentException("Unknown option: " + action + ". Use /tabbuso help");

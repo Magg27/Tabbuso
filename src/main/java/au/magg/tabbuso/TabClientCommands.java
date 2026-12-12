@@ -26,6 +26,8 @@ public final class TabClientCommands {
         }
         root.then(literal("mode").then(literal("rows")).then(literal("columns")).then(literal("adaptive")));
         root.then(literal("autofit").then(literal("true")).then(literal("false")));
+        root.then(literal("horizontal").then(literal("left")).then(literal("center")).then(literal("right")));
+        root.then(literal("vertical").then(literal("top")).then(literal("center")).then(literal("bottom")));
         root.then(literal("clear").then(literal("header")).then(literal("footer")));
         dispatcher.register(root);
     }

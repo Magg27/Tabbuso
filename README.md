@@ -54,6 +54,8 @@ adaptiveDivisor=5
 customHeader=
 customFooter=
 autoFit=true
+horizontal=CENTER
+vertical=TOP
 ```
 
 | Setting | Description |
@@ -67,6 +69,8 @@ autoFit=true
 | `customHeader` | Empty uses the server header; `null` hides it; other text replaces it. |
 | `customFooter` | Empty uses the server footer; `null` hides it; other text replaces it. |
 | `autoFit` | Automatically reduces the tab scale when necessary to fit the screen. |
+| `horizontal` | `LEFT`, `CENTER` or `RIGHT` alignment. |
+| `vertical` | `TOP`, `CENTER` or `BOTTOM` alignment. |
 
 Adaptive mode uses the configured maximum player count, or the available player count when `maxCount=0`, divided by `adaptiveDivisor` to determine the row limit. Column mode targets the requested number of columns; the actual count can be lower when there are fewer players.
 
@@ -86,6 +90,8 @@ All commands are handled client-side. Configuration changes are saved persistent
 | `/tabbuso adaptive 7` | Set the adaptive divisor and select adaptive mode. |
 | `/tabbuso mode rows` | Select a layout mode without changing its saved value. Accepts `rows`, `columns` or `adaptive`. |
 | `/tabbuso autofit true` | Toggle automatic fitting using `true` or `false`. |
+| `/tabbuso horizontal left` | Choose left, center or right alignment. |
+| `/tabbuso vertical bottom` | Choose top, center or bottom alignment. |
 | `/tabbuso header Example text` | Replace the header. |
 | `/tabbuso footer Example text` | Replace the footer. |
 | `/tabbuso clear header` | Restore the server header. |

@@ -21,6 +21,8 @@ public final class TabConfigFile {
         p.setProperty("customHeader", s.customHeader());
         p.setProperty("customFooter", s.customFooter());
         p.setProperty("autoFit", Boolean.toString(s.autoFit()));
+        p.setProperty("horizontal", s.horizontal().name());
+        p.setProperty("vertical", s.vertical().name());
         return p;
     }
 

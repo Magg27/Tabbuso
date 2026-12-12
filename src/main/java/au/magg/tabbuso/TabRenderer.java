@@ -50,6 +50,9 @@ public final class TabRenderer {
     private final PlayerTabOverlay hud;
     private final Comparator<PlayerInfo> ordering;
     private final LatencyDrawer latency;
+    private final BetterPingBridge betterPing = BetterPingBridge.create();
+    private int pingWidth = 13;
+    private float originX, originY;
     private final Backend backend;
     private final PlayerBuffer buffer = new PlayerBuffer();
     private final ArrayList<PlayerInfo> entries = new ArrayList<>();
@@ -177,7 +180,8 @@ public final class TabRenderer {
         }
         int limit = settings.rowLimit(available, count);
         buffer.compute(backend, limit);
-        cellWidth = Math.max(16, (drawHeads ? 9 : 0) + nameWidth + (scoreWidth == 0 ? 0 : scoreWidth + 4) + 13);
+        pingWidth = betterPing.active() ? 58 : 13;
+        cellWidth = Math.max(16, (drawHeads ? 9 : 0) + nameWidth + (scoreWidth == 0 ? 0 : scoreWidth + 4) + pingWidth);
         gridWidth = buffer.columns() == 0 ? 0 : buffer.columns() * (cellWidth + GAP) - GAP;
         int wrapWidth = Math.max(1, Math.max(gridWidth, (int) ((width - 8) / preferredScale)));
         int hw = makeLines(headerLines, overrideText(header, settings.customHeader()), wrapWidth);
@@ -187,6 +191,8 @@ public final class TabRenderer {
         footerY = gridY + buffer.rows() * ROW_HEIGHT + (count == 0 ? 0 : 1);
         totalHeight = Math.max(1, footerY + footerLines.size() * ROW_HEIGHT + 2);
         scale = settings.autoFit() ? Math.min(preferredScale, Math.min((width - 4f) / contentWidth, (height - 8f) / totalHeight)) : preferredScale;
+        originX = settings.originX(width, contentWidth * scale);
+        originY = settings.originY(height, totalHeight * scale);
         long end = System.nanoTime();
         nextRefresh = end + REFRESH;
         textureGeneration++;
@@ -259,7 +265,7 @@ public final class TabRenderer {
         var matrices = context.pose();
         matrices.pushMatrix();
         try {
-            matrices.translate((screenWidth - contentWidth * scale) / 2f, 5f);
+            matrices.translate(originX, originY);
             matrices.scale(scale, scale);
             drawLines(context, headerLines, 0);
             int left = (contentWidth - gridWidth) / 2;
@@ -278,9 +284,11 @@ public final class TabRenderer {
                 if (row.skin() != null && mode != TabRenderBenchmark.Mode.NO_HEADS) PlayerFaceRenderer.draw(context, row.skin(), x, y, 8);
                 if (NAMES && mode != TabRenderBenchmark.Mode.NO_NAMES) context.drawString(font, row.name(), x + (drawHeads ? 9 : 0), y, row.color(), SHADOW && mode != TabRenderBenchmark.Mode.NO_NAME_SHADOW);
                 if (row.score() != null && row.scoreWidth() > 0) {
-                    context.drawString(font, row.score(), x + cellWidth - 13 - row.scoreWidth(), y, 0xffffffff, SHADOW);
+                    context.drawString(font, row.score(), x + cellWidth - pingWidth - row.scoreWidth(), y, 0xffffffff, SHADOW);
                 }
-                if (LATENCY && mode != TabRenderBenchmark.Mode.NO_LATENCY) latency.draw(context, cellWidth, x, y, row.entry());
+                if (LATENCY && mode != TabRenderBenchmark.Mode.NO_LATENCY) {
+                    if (!betterPing.draw(client, hud, context, cellWidth, x, y, row.entry())) latency.draw(context, cellWidth, x, y, row.entry());
+                }
             }
             drawLines(context, footerLines, footerY);
         } finally {

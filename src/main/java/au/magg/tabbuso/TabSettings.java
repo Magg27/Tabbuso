@@ -8,11 +8,13 @@ import java.util.Locale;
 import java.util.Properties;
 
 public record TabSettings(float tabGuiScale, int maxCount, Mode layoutMode, int maxRows, int columns,
-                          int adaptiveDivisor, String customHeader, String customFooter, boolean autoFit) {
+                          int adaptiveDivisor, String customHeader, String customFooter, boolean autoFit, Horizontal horizontal, Vertical vertical) {
     public enum Mode { ROWS, COLUMNS, ADAPTIVE }
+    public enum Horizontal { LEFT, CENTER, RIGHT }
+    public enum Vertical { TOP, CENTER, BOTTOM }
     public static final int MAX_PLAYERS = 65_536;
-    private static final String DEFAULT_FILE = "tabGuiScale=0\nmaxCount=0\nlayoutMode=ROWS\nmaxRows=40\ncolumns=5\nadaptiveDivisor=5\ncustomHeader=\ncustomFooter=\nautoFit=true\n";
-    public static final TabSettings DEFAULT = new TabSettings(0, 0, Mode.ROWS, 40, 5, 5, "", "", true);
+    private static final String DEFAULT_FILE = "tabGuiScale=0\nmaxCount=0\nlayoutMode=ROWS\nmaxRows=40\ncolumns=5\nadaptiveDivisor=5\ncustomHeader=\ncustomFooter=\nautoFit=true\nhorizontal=CENTER\nvertical=TOP\n";
+    public static final TabSettings DEFAULT = new TabSettings(0, 0, Mode.ROWS, 40, 5, 5, "", "", true, Horizontal.CENTER, Vertical.TOP);
 
     public static TabSettings parse(Properties p) {
         float scale = Float.parseFloat(p.getProperty("tabGuiScale", "0").trim());
@@ -22,13 +24,33 @@ public record TabSettings(float tabGuiScale, int maxCount, Mode layoutMode, int 
         if (!fit.equalsIgnoreCase("true") && !fit.equalsIgnoreCase("false")) throw new IllegalArgumentException("autoFit must be true or false");
         return new TabSettings(scale, number(p, "maxCount", 0, 0, MAX_PLAYERS), Mode.valueOf(mode.trim().toUpperCase(Locale.ROOT)),
             number(p, "maxRows", 40, 1, 1000), number(p, "columns", 5, 1, 100), number(p, "adaptiveDivisor", 5, 1, 100),
-            p.getProperty("customHeader", ""), p.getProperty("customFooter", ""), Boolean.parseBoolean(fit));
+            p.getProperty("customHeader", ""), p.getProperty("customFooter", ""), Boolean.parseBoolean(fit),
+            Horizontal.valueOf(p.getProperty("horizontal", "CENTER").trim().toUpperCase(Locale.ROOT)),
+            Vertical.valueOf(p.getProperty("vertical", "TOP").trim().toUpperCase(Locale.ROOT)));
     }
 
     private static int number(Properties p, String key, int fallback, int min, int max) {
         long value = Long.parseLong(p.getProperty(key, Integer.toString(fallback)).trim());
         if (value < min || value > max) throw new IllegalArgumentException(key + " must be " + min + "–" + max);
         return (int) value;
+    }
+
+    public float originX(int screenWidth, float contentWidth) {
+        float space = screenWidth - contentWidth;
+        return switch (horizontal) {
+            case LEFT -> 2f;
+            case CENTER -> space / 2f;
+            case RIGHT -> space - 2f;
+        };
+    }
+
+    public float originY(int screenHeight, float contentHeight) {
+        float space = screenHeight - contentHeight;
+        return switch (vertical) {
+            case TOP -> 5f;
+            case CENTER -> Math.max(5f, space / 2f);
+            case BOTTOM -> Math.max(5f, space - 3f);
+        };
     }
 
     public float factor(double globalScale) {

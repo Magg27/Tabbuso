@@ -71,6 +71,22 @@ public final class TabConfigScreen extends Screen {
             b.setMessage(Component.literal(fitLabel()));
             error = "";
         });
+        button("Horizontal: " + draft.getProperty("horizontal"), right, y + step * 2, rightWidth, h, b -> {
+            var values = TabSettings.Horizontal.values();
+            var current = TabSettings.Horizontal.valueOf(draft.getProperty("horizontal"));
+            String next = values[(current.ordinal() + 1) % values.length].name();
+            draft.setProperty("horizontal", next);
+            b.setMessage(Component.literal("Horizontal: " + next));
+            error = "";
+        });
+        button("Vertical: " + draft.getProperty("vertical"), right, y + step * 3, rightWidth, h, b -> {
+            var values = TabSettings.Vertical.values();
+            var current = TabSettings.Vertical.valueOf(draft.getProperty("vertical"));
+            String next = values[(current.ordinal() + 1) % values.length].name();
+            draft.setProperty("vertical", next);
+            b.setMessage(Component.literal("Vertical: " + next));
+            error = "";
+        });
         button("Reset", right, y + step * 4, rightWidth, h, b -> {
             draft = TabConfigFile.values(TabSettings.DEFAULT);
             error = "";
