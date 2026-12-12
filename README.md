@@ -22,12 +22,12 @@ Tabbuso is a client-side Fabric mod designed for servers with large player lists
 | --- | --- |
 | Minecraft | 1.21.11 |
 | Mod loader | Fabric Loader 0.18.4 or newer |
-| Operating system | Linux x86-64 |
+| Operating system | Linux, Windows and macOS (x86-64 / ARM64, universal build) |
 | Java | Java 21 recommended for Minecraft 1.21.11 |
 | Native backend | JNI on Java 21; Panama on Java 22+ |
 | Mod Menu | Optional |
 
-The initial build bundles a Linux x86-64 native library. Windows, macOS and other architectures are not yet packaged. Both native backends have been tested on Linux; JNI was tested in-game on Java 21 and Panama on Java 25. Other mods may not support newer Java versions, so use the runtime recommended for your Minecraft version.
+The universal build targets six 64-bit native platforms; local builds contain only the host library. Cross-platform native smoke tests are required before distributing the universal artifact. Both native backends have been tested on Linux; JNI was tested in-game on Java 21 and Panama on Java 25. Other mods may not support newer Java versions, so use the runtime recommended for your Minecraft version.
 
 Tabbuso replaces the player list renderer. Remove other tab list replacement mods to avoid conflicts. It does not change the scoreboard, titles or server-side behaviour.
 
@@ -127,3 +127,7 @@ Tabbuso uses `MAJOR.MINOR.PATCH` version numbers independently of Minecraft's ve
 This project was inspired by [Tabby](https://github.com/jwkerr/Tabby).
 
 The visual configuration editor previews the current player list while connected. Drag the preview to save a proportional position (`positionX` and `positionY`, 0–1; -1 uses the legacy alignment). The GUI scale, rows and columns can be adjusted with sliders.
+
+## Universal build
+
+The manually triggered GitHub Actions workflow builds six 64-bit native targets (Linux, Windows and macOS, x86-64 and ARM64), packages them together and runs JNI and Panama smoke tests against the assembled JAR on all six runners. Download the `Tabbuso-universal` artifact after the workflow succeeds. Local Gradle builds include only the host native library unless `-PtabbusoNativeBundle=/path/to/native-bundle` is supplied. Native smoke tests do not verify in-game graphics.

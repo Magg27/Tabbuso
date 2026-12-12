@@ -10,7 +10,8 @@
     "TabFontManagerMixin",
     "TabTextureDrawAccessor",
     "TabGuiRendererMixin",
-    "TabClientCommandMixin"
+    "TabClientCommandMixin",
+    "TabChatMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -52,9 +52,24 @@ public final class TabClientCommands {
         return text;
     }
 
+    private static final ClickEvent MENU_CLICK = new ClickEvent.RunCommand("/tabbuso config");
+
+    public static boolean handleMenuClick(ClickEvent event) {
+        if (!MENU_CLICK.equals(event)) return false;
+        openConfig();
+        return true;
+    }
+
+    public static void openConfig() {
+        var client = Minecraft.getInstance();
+        client.schedule(() -> {
+            if (client.player != null) client.setScreen(new TabConfigScreen(null));
+        });
+    }
+
     private static Component menuLink() {
         return Component.literal("Menu").withStyle(style -> style.withColor(ChatFormatting.AQUA)
-            .withUnderlined(true).withClickEvent(new ClickEvent.RunCommand("/tabbuso config"))
+            .withUnderlined(true).withClickEvent(MENU_CLICK)
             .withHoverEvent(new HoverEvent.ShowText(Component.literal("Open Tabbuso settings"))));
     }
 
@@ -79,9 +94,7 @@ public final class TabClientCommands {
                 return 1;
             }
             if (action == TabCommandConfig.Action.CONFIG) {
-                client.schedule(() -> {
-                    if (client.player != null) client.setScreen(new TabConfigScreen(null));
-                });
+                openConfig();
                 return 1;
             }
             if (action == TabCommandConfig.Action.BACKEND) {
