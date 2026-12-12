@@ -30,12 +30,20 @@ public abstract class PlayerListProfileMixin {
     @Shadow @Final private static Comparator<PlayerInfo> PLAYER_COMPARATOR;
     @Shadow private Component header;
     @Shadow private Component footer;
+    @Unique private Component tabbuso$originalHeader;
+    @Unique private Component tabbuso$originalFooter;
     @Shadow protected abstract void renderPingIcon(GuiGraphics context, int width, int x, int y, PlayerInfo entry);
     @Unique private TabProfile tabbuso$profile;
     @Unique private TabRenderer tabbuso$renderer;
     @Unique private boolean tabbuso$replacement = Boolean.parseBoolean(System.getProperty("tabbuso.renderer", "true"));
 
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "render", at = @At("HEAD"), order = 900)
+    private void tabbuso$snapshotText(GuiGraphics context, int width, Scoreboard scoreboard, Objective objective, CallbackInfo ci) {
+        tabbuso$originalHeader = header;
+        tabbuso$originalFooter = footer;
+    }
+
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true, order = 1100)
     private void tabbuso$renderBegin(GuiGraphics context, int width, Scoreboard scoreboard, Objective objective, CallbackInfo ci) {
         if (tabbuso$enabled) {
             if (tabbuso$profile == null) {
@@ -58,15 +66,24 @@ public abstract class PlayerListProfileMixin {
             tabbuso$logger.error("Tabbuso renderer preparation failed; returning to vanilla", error);
             return;
         }
-        tabbuso$renderer.draw(context);
-        if (tabbuso$profile != null) {
-            tabbuso$log(tabbuso$profile.end(System.nanoTime()));
+        try {
+            tabbuso$renderer.draw(context);
+            if (tabbuso$profile != null) {
+                tabbuso$log(tabbuso$profile.end(System.nanoTime()));
+            }
+            ci.cancel();
+        } finally {
+            header = tabbuso$originalHeader;
+            footer = tabbuso$originalFooter;
+            tabbuso$originalHeader = null;
+            tabbuso$originalFooter = null;
         }
-        ci.cancel();
     }
 
     @Inject(method = "render", at = @At("RETURN"))
     private void tabbuso$renderEnd(GuiGraphics context, int width, Scoreboard scoreboard, Objective objective, CallbackInfo ci) {
+        tabbuso$originalHeader = null;
+        tabbuso$originalFooter = null;
         if (tabbuso$profile != null) {
             tabbuso$log(tabbuso$profile.end(System.nanoTime()));
         }

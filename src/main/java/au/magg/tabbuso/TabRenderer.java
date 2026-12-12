@@ -3,6 +3,7 @@ package au.magg.tabbuso;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
@@ -125,7 +126,7 @@ public final class TabRenderer {
         var settings = settingsStore.current(now);
         float preferredScale = settings.factor(client.getWindow().getGuiScale());
         boolean settingsChanged = !settings.equals(lastSettings);
-        if (!settingsChanged && fontEpoch == CachedTabText.epoch() && nextRefresh != 0 && now - nextRefresh < 0 && connection == network && lastObjective == objective && lastHeader == header && lastFooter == footer && screenWidth == width && screenHeight == height && lastPreferredScale == preferredScale) {
+        if (!settingsChanged && fontEpoch == CachedTabText.epoch() && nextRefresh != 0 && now - nextRefresh < 0 && connection == network && lastObjective == objective && Objects.equals(lastHeader, header) && Objects.equals(lastFooter, footer) && screenWidth == width && screenHeight == height && lastPreferredScale == preferredScale) {
             return true;
         }
         if (settingsChanged) {
@@ -203,7 +204,7 @@ public final class TabRenderer {
             for (var line : footerLines) if (hasAnimation(line.text())) { animatedText = true; break; }
         }
         if (nextLog == 0 || end - nextLog >= 0) {
-            LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={}", backend.name(), count, buffer.columns(), buffer.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getGuiScale(), settings.autoFit(), buffer.capacityBytes(), drawHeads, objective != null);
+            LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={} header_lines={} footer_lines={}", backend.name(), count, buffer.columns(), buffer.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getGuiScale(), settings.autoFit(), buffer.capacityBytes(), drawHeads, objective != null, headerLines.size(), footerLines.size());
             CachedTabText.report();
             TabTextureCache.report();
             nextLog = end + 5_000_000_000L;
