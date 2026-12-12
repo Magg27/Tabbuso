@@ -96,8 +96,6 @@ All commands are handled client-side. Configuration changes are saved persistent
 
 Tabbuso refreshes its player list approximately four times per second during normal operation and reuses a cached GPU texture between refreshes. This avoids repeatedly preparing hundreds of individual GUI elements. Animated text and unsupported rendering conditions can use the direct rendering path to preserve correctness.
 
-In development tests on EarthMC with an RTX 3060, approximately 225 FPS was recorded with 224–227 players displayed and a warm texture cache. Cache hit rates reached 98%. Earlier testing with the original Tabby renderer recorded approximately 132–157 FPS with 235–237 players displayed. These were separate sessions with differing mod settings, not a controlled benchmark; actual results depend on hardware, scene, player count and other mods.
-
 ## Native backends
 
 The same Rust library is used by both backends. Tabbuso automatically selects JNI on Java 21 and attempts Panama on Java 22 or newer, falling back to JNI if automatic Panama initialisation fails.
@@ -131,4 +129,4 @@ Tabbuso uses `MAJOR.MINOR.PATCH` version numbers independently of Minecraft's ve
 
 ## Credits
 
-Developed by Magg27. The project was inspired by Tabby and the need for a more efficient player list on large Minecraft servers.
+This project was inspired by [Tabby](https://github.com/jwkerr/Tabby).
