@@ -23,10 +23,9 @@ A single universal JAR includes native libraries for the following platforms:
 
 | Platform | x86-64 | ARM64 |
 |---|---|---|
-| Linux | ✓ | ✓ |
-| Windows | ✓ | ✓ |
-| macOS | ✓ | ✓ |
-
+| Linux | ✓ | ?|
+| Windows | ✓ | ? |
+| macOS | ? | ✓ |
 Tabbuso requires Fabric Loader and Java 21 or newer. Fabric API and Mod Menu are not required.
 
 ## Configuration
