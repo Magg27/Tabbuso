@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerTabOverlay.class)
-public abstract class PlayerListProfileMixin {
+public abstract class PlayerListProfileMixin implements au.magg.tabbuso.TabPreviewAccess {
     @Unique private static final Logger tabbuso$logger = LoggerFactory.getLogger("Tabbuso");
     @Unique private static final boolean tabbuso$enabled = Boolean.parseBoolean(System.getProperty("tabbuso.profile", "true"));
     @Shadow @Final private Minecraft minecraft;
@@ -36,6 +36,19 @@ public abstract class PlayerListProfileMixin {
     @Unique private TabProfile tabbuso$profile;
     @Unique private TabRenderer tabbuso$renderer;
     @Unique private boolean tabbuso$replacement = Boolean.parseBoolean(System.getProperty("tabbuso.renderer", "true"));
+
+    @Override
+    public TabRenderer tabbuso$createPreview() {
+        return new TabRenderer(minecraft, (PlayerTabOverlay)(Object)this, PLAYER_COMPARATOR, this::renderPingIcon);
+    }
+
+    @Override
+    public boolean tabbuso$preparePreview(TabRenderer renderer, GuiGraphics graphics, au.magg.tabbuso.TabSettings settings) {
+        if (minecraft.level == null) return false;
+        var scoreboard = minecraft.level.getScoreboard();
+        var objective = scoreboard.getDisplayObjective(net.minecraft.world.scores.DisplaySlot.LIST);
+        return renderer.prepareWithSettings(graphics, graphics.guiWidth(), scoreboard, objective, header, footer, null, settings);
+    }
 
     @Inject(method = "render", at = @At("HEAD"), order = 900)
     private void tabbuso$snapshotText(GuiGraphics context, int width, Scoreboard scoreboard, Objective objective, CallbackInfo ci) {

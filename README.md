@@ -56,6 +56,8 @@ customFooter=
 autoFit=true
 horizontal=CENTER
 vertical=TOP
+positionX=-1
+positionY=-1
 ```
 
 | Setting | Description |
@@ -136,3 +138,5 @@ Tabbuso uses `MAJOR.MINOR.PATCH` version numbers independently of Minecraft's ve
 ## Credits
 
 This project was inspired by [Tabby](https://github.com/jwkerr/Tabby).
+
+The visual configuration editor previews the current player list while connected. Drag the preview to save a proportional position (`positionX` and `positionY`, 0–1; -1 uses the legacy alignment). The GUI scale, rows and columns can be adjusted with sliders.

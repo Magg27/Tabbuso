@@ -39,7 +39,7 @@ public final class TabCommandConfig {
         var p = TabConfigFile.values(settings);
         if (action.equals("config")) {
             if (!value.isBlank()) throw new IllegalArgumentException("Usage: /tabbuso config");
-            return "Scale: " + settings.tabGuiScale() + " | Max players: " + settings.maxCount() + " | Layout: " + settings.layoutMode() + "\nRows: " + settings.maxRows() + " | Columns: " + settings.columns() + " | Adaptive divisor: " + settings.adaptiveDivisor() + " | Auto fit: " + settings.autoFit() + "\nHorizontal: " + settings.horizontal() + " | Vertical: " + settings.vertical() + "\nHeader: " + display(settings.customHeader()) + " | Footer: " + display(settings.customFooter());
+            return "Scale: " + settings.tabGuiScale() + " | Max players: " + settings.maxCount() + " | Layout: " + settings.layoutMode() + "\nRows: " + settings.maxRows() + " | Columns: " + settings.columns() + " | Adaptive divisor: " + settings.adaptiveDivisor() + " | Auto fit: " + settings.autoFit() + "\nHorizontal: " + settings.horizontal() + " | Vertical: " + settings.vertical() + " | Position: " + settings.positionX() + ", " + settings.positionY() + "\nHeader: " + display(settings.customHeader()) + " | Footer: " + display(settings.customFooter());
         }
         if (action.equals("clear")) {
             String key = switch (value.trim().toLowerCase(Locale.ROOT)) {
@@ -67,6 +67,8 @@ public final class TabCommandConfig {
         };
         if (value.isEmpty()) return key + " = " + display(p.getProperty(key));
         p.setProperty(key, value);
+        if (action.equals("horizontal")) p.setProperty("positionX", "-1");
+        if (action.equals("vertical")) p.setProperty("positionY", "-1");
         switch (action) {
             case "rows" -> p.setProperty("layoutMode", "ROWS");
             case "columns" -> p.setProperty("layoutMode", "COLUMNS");

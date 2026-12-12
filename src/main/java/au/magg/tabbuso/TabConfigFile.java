@@ -23,6 +23,8 @@ public final class TabConfigFile {
         p.setProperty("autoFit", Boolean.toString(s.autoFit()));
         p.setProperty("horizontal", s.horizontal().name());
         p.setProperty("vertical", s.vertical().name());
+        p.setProperty("positionX", Float.toString(s.positionX()));
+        p.setProperty("positionY", Float.toString(s.positionY()));
         return p;
     }
 

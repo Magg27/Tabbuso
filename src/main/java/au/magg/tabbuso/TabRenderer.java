@@ -111,6 +111,10 @@ public final class TabRenderer {
     }
 
     public boolean prepare(GuiGraphics context, int width, Scoreboard scoreboard, Objective objective, Component header, Component footer, TabProfile profile) {
+        return prepareWithSettings(context, width, scoreboard, objective, header, footer, profile, settingsStore.current(System.nanoTime()));
+    }
+
+    public boolean prepareWithSettings(GuiGraphics context, int width, Scoreboard scoreboard, Objective objective, Component header, Component footer, TabProfile profile, TabSettings settings) {
         var network = client.getConnection();
         if (network == null || width <= 4 || context.guiHeight() <= 8) {
             return false;
@@ -126,7 +130,6 @@ public final class TabRenderer {
         fallbackLogged = false;
         long now = System.nanoTime();
         int height = context.guiHeight();
-        var settings = settingsStore.current(now);
         float preferredScale = settings.factor(client.getWindow().getGuiScale());
         boolean settingsChanged = !settings.equals(lastSettings);
         if (!settingsChanged && fontEpoch == CachedTabText.epoch() && nextRefresh != 0 && now - nextRefresh < 0 && connection == network && lastObjective == objective && Objects.equals(lastHeader, header) && Objects.equals(lastFooter, footer) && screenWidth == width && screenHeight == height && lastPreferredScale == preferredScale) {
@@ -255,6 +258,12 @@ public final class TabRenderer {
             benchmark.end(System.nanoTime());
         }
     }
+
+    public float previewX() { return originX; }
+    public float previewY() { return originY; }
+    public float previewWidth() { return contentWidth * scale; }
+    public float previewHeight() { return totalHeight * scale; }
+    public void drawPreview(GuiGraphics context) { drawFull(context); }
 
     private void drawFull(GuiGraphics context) {
         drawRaw(context, TabRenderBenchmark.Mode.FULL);

@@ -8,13 +8,13 @@ import java.util.Locale;
 import java.util.Properties;
 
 public record TabSettings(float tabGuiScale, int maxCount, Mode layoutMode, int maxRows, int columns,
-                          int adaptiveDivisor, String customHeader, String customFooter, boolean autoFit, Horizontal horizontal, Vertical vertical) {
+                          int adaptiveDivisor, String customHeader, String customFooter, boolean autoFit, Horizontal horizontal, Vertical vertical, float positionX, float positionY) {
     public enum Mode { ROWS, COLUMNS, ADAPTIVE }
     public enum Horizontal { LEFT, CENTER, RIGHT }
     public enum Vertical { TOP, CENTER, BOTTOM }
     public static final int MAX_PLAYERS = 65_536;
-    private static final String DEFAULT_FILE = "tabGuiScale=0\nmaxCount=0\nlayoutMode=ROWS\nmaxRows=40\ncolumns=5\nadaptiveDivisor=5\ncustomHeader=\ncustomFooter=\nautoFit=true\nhorizontal=CENTER\nvertical=TOP\n";
-    public static final TabSettings DEFAULT = new TabSettings(0, 0, Mode.ROWS, 40, 5, 5, "", "", true, Horizontal.CENTER, Vertical.TOP);
+    private static final String DEFAULT_FILE = "tabGuiScale=0\nmaxCount=0\nlayoutMode=ROWS\nmaxRows=40\ncolumns=5\nadaptiveDivisor=5\ncustomHeader=\ncustomFooter=\nautoFit=true\nhorizontal=CENTER\nvertical=TOP\npositionX=-1\npositionY=-1\n";
+    public static final TabSettings DEFAULT = new TabSettings(0, 0, Mode.ROWS, 40, 5, 5, "", "", true, Horizontal.CENTER, Vertical.TOP, -1, -1);
 
     public static TabSettings parse(Properties p) {
         float scale = Float.parseFloat(p.getProperty("tabGuiScale", "0").trim());
@@ -26,7 +26,17 @@ public record TabSettings(float tabGuiScale, int maxCount, Mode layoutMode, int 
             number(p, "maxRows", 40, 1, 1000), number(p, "columns", 5, 1, 100), number(p, "adaptiveDivisor", 5, 1, 100),
             p.getProperty("customHeader", ""), p.getProperty("customFooter", ""), Boolean.parseBoolean(fit),
             Horizontal.valueOf(p.getProperty("horizontal", "CENTER").trim().toUpperCase(Locale.ROOT)),
-            Vertical.valueOf(p.getProperty("vertical", "TOP").trim().toUpperCase(Locale.ROOT)));
+            Vertical.valueOf(p.getProperty("vertical", "TOP").trim().toUpperCase(Locale.ROOT)), coordinate(p, "positionX"), coordinate(p, "positionY"));
+    }
+
+    private static float coordinate(Properties p, String key) {
+        float v = Float.parseFloat(p.getProperty(key, "-1").trim());
+        if (!Float.isFinite(v) || (v != -1 && (v < 0 || v > 1))) throw new IllegalArgumentException(key + " must be -1 or 0–1");
+        return v;
+    }
+
+    public static float dragCoordinate(float origin, float available, float margin) {
+        return available <= 0 ? 0 : Math.max(0, Math.min(1, (origin - margin) / available));
     }
 
     private static int number(Properties p, String key, int fallback, int min, int max) {
@@ -37,6 +47,7 @@ public record TabSettings(float tabGuiScale, int maxCount, Mode layoutMode, int 
 
     public float originX(int screenWidth, float contentWidth) {
         float space = screenWidth - contentWidth;
+        if (positionX >= 0) return 2f + Math.max(0, space - 4f) * positionX;
         return switch (horizontal) {
             case LEFT -> 2f;
             case CENTER -> space / 2f;
@@ -46,6 +57,7 @@ public record TabSettings(float tabGuiScale, int maxCount, Mode layoutMode, int 
 
     public float originY(int screenHeight, float contentHeight) {
         float space = screenHeight - contentHeight;
+        if (positionY >= 0) return 5f + Math.max(0, space - 8f) * positionY;
         return switch (vertical) {
             case TOP -> 5f;
             case CENTER -> Math.max(5f, space / 2f);

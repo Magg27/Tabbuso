@@ -70,6 +70,17 @@ public final class TabClientCommands {
             return 1;
         }
         try {
+            if (command.strip().equals("tabbuso")) {
+                var version = FabricLoader.getInstance().getModContainer("tabbuso").orElseThrow().getMetadata().getVersion().getFriendlyString();
+                var author = net.minecraft.world.item.component.ResolvableProfile.createUnresolved("12BarBruise");
+                var head = Component.object(new net.minecraft.network.chat.contents.objects.PlayerSprite(author, true));
+                client.gui.getChat().addMessage(Component.empty().append(Component.literal("Tabbuso ").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
+                    .append(Component.literal("v" + version).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" | Author: ").withStyle(ChatFormatting.GRAY))
+                    .append(head).append(Component.literal(" 12BarBruise").withStyle(ChatFormatting.GREEN)));
+                client.gui.getChat().addMessage(message("Use /tabbuso help for commands", false));
+                return 1;
+            }
             if (command.strip().equals("tabbuso backend")) {
                 var backend = NativeEngine.backend();
                 client.gui.getChat().addMessage(message("Backend: " + backend.name() + " | ABI: " + backend.abiVersion() + " | Java: " + Runtime.version(), false));
