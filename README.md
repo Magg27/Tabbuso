@@ -15,6 +15,11 @@ Built with Rust and Java, Tabbuso uses native player list processing and GPU tex
 - Interactive configuration screen with a live preview.
 - Automatic scaling to fit the screen.
 
+## Gallery
+
+![Screenshot 1](docs/gallery/image2.webp)
+![Screenshot 2](docs/gallery/image1.webp)
+
 ## Compatibility
 
 Tabbuso is entirely client-side and does not require installation on the server.
