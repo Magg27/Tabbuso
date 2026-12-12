@@ -26,7 +26,7 @@ public final class TabClientCommands {
 
     private static Component message(String line, boolean failed) {
         var text = Component.literal("[").withStyle(ChatFormatting.DARK_GRAY)
-            .append(Component.literal("Tabbuso").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
+            .append(Component.literal("Tabbuso").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD))
             .append(Component.literal("] ").withStyle(ChatFormatting.DARK_GRAY));
         if (failed) {
             return text.append(Component.literal(line).withStyle(ChatFormatting.RED));
@@ -44,7 +44,7 @@ public final class TabClientCommands {
             if (split > 0) {
                 text.append(Component.literal(field.substring(0, split)).withStyle(ChatFormatting.GRAY));
                 text.append(Component.literal(field.substring(split, split + delimiter)).withStyle(ChatFormatting.DARK_GRAY));
-                text.append(Component.literal(field.substring(split + delimiter)).withStyle(ChatFormatting.GREEN));
+                text.append(Component.literal(field.substring(split + delimiter)).withStyle(ChatFormatting.WHITE));
             } else {
                 text.append(Component.literal(field).withStyle(ChatFormatting.WHITE));
             }
@@ -68,7 +68,7 @@ public final class TabClientCommands {
     }
 
     private static Component menuLink() {
-        return Component.literal("Menu").withStyle(style -> style.withColor(ChatFormatting.AQUA)
+        return Component.literal("Menu").withStyle(style -> style.withColor(ChatFormatting.DARK_RED)
             .withUnderlined(true).withClickEvent(MENU_CLICK)
             .withHoverEvent(new HoverEvent.ShowText(Component.literal("Open Tabbuso settings"))));
     }
@@ -85,12 +85,15 @@ public final class TabClientCommands {
                 var version = FabricLoader.getInstance().getModContainer("tabbuso").orElseThrow().getMetadata().getVersion().getFriendlyString();
                 var author = net.minecraft.world.item.component.ResolvableProfile.createUnresolved("12BarBruise");
                 var head = Component.object(new net.minecraft.network.chat.contents.objects.PlayerSprite(author, true));
-                client.gui.getChat().addMessage(Component.empty().append(Component.literal("Tabbuso ").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
-                    .append(Component.literal("v" + version).withStyle(ChatFormatting.WHITE))
-                    .append(Component.literal(" | Author: ").withStyle(ChatFormatting.GRAY))
-                    .append(head).append(Component.literal(" 12BarBruise").withStyle(ChatFormatting.GREEN)));
-                client.gui.getChat().addMessage(Component.empty().append(menuLink())
-                    .append(Component.literal(" — Click to configure Tabbuso").withStyle(ChatFormatting.GRAY)));
+                client.gui.getChat().addMessage(Component.empty()
+                    .append(Component.literal("Tabbuso\n").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD))
+                    .append(Component.literal("A high-performance player list renderer.\n").withStyle(ChatFormatting.GRAY))
+                    .append(Component.literal("A mod by ").withStyle(ChatFormatting.GRAY))
+                    .append(head)
+                    .append(Component.literal(" 12BarBruise").withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(".\nVersion: ").withStyle(ChatFormatting.GRAY))
+                    .append(Component.literal(version + "\n").withStyle(ChatFormatting.WHITE))
+                    .append(menuLink()));
                 return 1;
             }
             if (action == TabCommandConfig.Action.CONFIG) {
@@ -102,11 +105,17 @@ public final class TabClientCommands {
                 client.gui.getChat().addMessage(message("Backend: " + backend.name() + " | ABI: " + backend.abiVersion() + " | Java: " + Runtime.version(), false));
                 return 1;
             }
-            client.gui.getChat().addMessage(message("/tabbuso — Version and author", false));
-            client.gui.getChat().addMessage(Component.empty().append(menuLink())
-                .append(Component.literal(" — /tabbuso config").withStyle(ChatFormatting.GRAY)));
-            client.gui.getChat().addMessage(message("/tabbuso backend — Native backend details", false));
-            client.gui.getChat().addMessage(message("/tabbuso help — Available commands", false));
+            client.gui.getChat().addMessage(Component.empty()
+                .append(Component.literal("Tabbuso\n").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD))
+                .append(Component.literal("/tabbuso").withStyle(ChatFormatting.DARK_RED))
+                .append(Component.literal(" — Version and author\n").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal("/tabbuso config").withStyle(ChatFormatting.DARK_RED))
+                .append(Component.literal(" — Open settings\n").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal("/tabbuso backend").withStyle(ChatFormatting.DARK_RED))
+                .append(Component.literal(" — Native backend details\n").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal("/tabbuso help").withStyle(ChatFormatting.DARK_RED))
+                .append(Component.literal(" — Available commands\n").withStyle(ChatFormatting.GRAY))
+                .append(menuLink()));
             return 1;
         } catch (Exception error) {
             client.gui.getChat().addMessage(message(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage(), true));

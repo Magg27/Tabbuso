@@ -86,8 +86,8 @@ public final class TabConfigScreen extends Screen {
         slider("columns", "Columns", x,y+step*3,w,h,1,Math.max(20,Integer.parseInt(draft.getProperty("columns"))),false,"COLUMNS");
         slider("adaptiveDivisor", "Adaptive divisor", x,y+step*4,w,h,1,100,false,"ADAPTIVE");
         field("maxCount", "Max players (0 = all)", x,y+step*5,w,h,5);
-        field("customHeader", "Header (blank = server)", x,y+step*6,w,h,32767);
-        field("customFooter", "Footer (blank = server)", x,y+step*7,w,h,32767);
+        field("customHeader", "(blank = server)", x,y+step*6,w,h,32767);
+        field("customFooter", "(blank = server)", x,y+step*7,w,h,32767);
         button("Auto fit: " + draft.getProperty("autoFit"), x,y+step*8,w,h,b -> {
             String next = Boolean.toString(!Boolean.parseBoolean(draft.getProperty("autoFit")));
             draft.setProperty("autoFit",next); b.setMessage(Component.literal("Auto fit: " + next));
