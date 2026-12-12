@@ -3,7 +3,7 @@
   "id": "tabbuso",
   "version": "${version}",
   "name": "Tabbuso",
-  "description": "An optimized Minecraft player list with Rust-backed layout calculations, GPU texture caching and customizable layouts.",
+  "description": "A high-performance player list renderer with Rust-powered layouts, GPU texture caching and fully customisable tab settings.",
   "authors": [
     "Magg27"
   ],
