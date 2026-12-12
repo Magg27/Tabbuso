@@ -40,7 +40,7 @@ Tabbuso replaces the player list renderer. Remove other tab list replacement mod
 
 ## Configuration
 
-Open **Mods → Tabbuso → Configure** in Mod Menu, or edit `config/tabbuso.properties` in your Minecraft instance. Changes to the file are detected while the tab list is open.
+Open **Mods → Tabbuso → Configure** in Mod Menu, use `/tabbuso config`, or edit `config/tabbuso.properties` in your Minecraft instance. Changes to the file are detected while the tab list is open.
 
 Default configuration:
 
@@ -78,27 +78,14 @@ Adaptive mode uses the configured maximum player count, or the available player 
 
 ## Commands
 
-All commands are handled client-side. Configuration changes are saved persistently.
+All commands are client-side. Edit settings through the visual configuration screen or `config/tabbuso.properties`.
 
 | Command | Description |
 | --- | --- |
-| `/tabbuso help` | Display available commands. |
-| `/tabbuso config` | Display current settings. |
+| `/tabbuso` | Display the version, author and clickable Menu link. |
+| `/tabbuso config` | Open the visual configuration screen directly. |
 | `/tabbuso backend` | Display the active native backend, ABI and Java version. |
-| `/tabbuso scale 1.5` | Set the tab GUI scale. |
-| `/tabbuso maxplayers 800` | Set the player limit. |
-| `/tabbuso rows 75` | Set the maximum rows and select row mode. |
-| `/tabbuso columns 5` | Set the target columns and select column mode. |
-| `/tabbuso adaptive 7` | Set the adaptive divisor and select adaptive mode. |
-| `/tabbuso mode rows` | Select a layout mode without changing its saved value. Accepts `rows`, `columns` or `adaptive`. |
-| `/tabbuso autofit true` | Toggle automatic fitting using `true` or `false`. |
-| `/tabbuso horizontal left` | Choose left, center or right alignment. |
-| `/tabbuso vertical bottom` | Choose top, center or bottom alignment. |
-| `/tabbuso header Example text` | Replace the header. |
-| `/tabbuso footer Example text` | Replace the footer. |
-| `/tabbuso clear header` | Restore the server header. |
-| `/tabbuso clear footer` | Restore the server footer. |
-| `/tabbuso reset` | Restore default settings. |
+| `/tabbuso help` | Display available commands. |
 
 ## Performance
 

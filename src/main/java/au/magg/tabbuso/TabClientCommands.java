@@ -1,14 +1,14 @@
 package au.magg.tabbuso;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.HoverEvent;
 
 public final class TabClientCommands {
     private TabClientCommands() {}
@@ -20,15 +20,7 @@ public final class TabClientCommands {
     public static void register(CommandDispatcher<ClientSuggestionProvider> dispatcher) {
         if (dispatcher.getRoot().getChild("tabbuso") != null) return;
         var root = literal("tabbuso");
-        for (String name : new String[]{"help", "config", "reset", "backend"}) root.then(literal(name));
-        for (String name : new String[]{"scale", "maxplayers", "rows", "columns", "adaptive", "header", "footer"}) {
-            root.then(literal(name).then(RequiredArgumentBuilder.<ClientSuggestionProvider, String>argument("value", StringArgumentType.greedyString()).executes(c -> execute(c.getInput()))));
-        }
-        root.then(literal("mode").then(literal("rows")).then(literal("columns")).then(literal("adaptive")));
-        root.then(literal("autofit").then(literal("true")).then(literal("false")));
-        root.then(literal("horizontal").then(literal("left")).then(literal("center")).then(literal("right")));
-        root.then(literal("vertical").then(literal("top")).then(literal("center")).then(literal("bottom")));
-        root.then(literal("clear").then(literal("header")).then(literal("footer")));
+        for (String name : TabCommandConfig.SUBCOMMANDS) root.then(literal(name));
         dispatcher.register(root);
     }
 
@@ -38,9 +30,6 @@ public final class TabClientCommands {
             .append(Component.literal("] ").withStyle(ChatFormatting.DARK_GRAY));
         if (failed) {
             return text.append(Component.literal(line).withStyle(ChatFormatting.RED));
-        }
-        if (line.startsWith("Restored") || line.endsWith("restored to server default")) {
-            return text.append(Component.literal(line).withStyle(ChatFormatting.GREEN));
         }
         String[] fields = line.split(" \\| ");
         for (int i = 0; i < fields.length; i++) {
@@ -63,6 +52,12 @@ public final class TabClientCommands {
         return text;
     }
 
+    private static Component menuLink() {
+        return Component.literal("Menu").withStyle(style -> style.withColor(ChatFormatting.AQUA)
+            .withUnderlined(true).withClickEvent(new ClickEvent.RunCommand("/tabbuso config"))
+            .withHoverEvent(new HoverEvent.ShowText(Component.literal("Open Tabbuso settings"))));
+    }
+
     public static int execute(String command) {
         var client = Minecraft.getInstance();
         if (!client.isSameThread()) {
@@ -70,7 +65,8 @@ public final class TabClientCommands {
             return 1;
         }
         try {
-            if (command.strip().equals("tabbuso")) {
+            var action = TabCommandConfig.action(command);
+            if (action == TabCommandConfig.Action.ROOT) {
                 var version = FabricLoader.getInstance().getModContainer("tabbuso").orElseThrow().getMetadata().getVersion().getFriendlyString();
                 var author = net.minecraft.world.item.component.ResolvableProfile.createUnresolved("12BarBruise");
                 var head = Component.object(new net.minecraft.network.chat.contents.objects.PlayerSprite(author, true));
@@ -78,18 +74,26 @@ public final class TabClientCommands {
                     .append(Component.literal("v" + version).withStyle(ChatFormatting.WHITE))
                     .append(Component.literal(" | Author: ").withStyle(ChatFormatting.GRAY))
                     .append(head).append(Component.literal(" 12BarBruise").withStyle(ChatFormatting.GREEN)));
-                client.gui.getChat().addMessage(message("Use /tabbuso help for commands", false));
+                client.gui.getChat().addMessage(Component.empty().append(menuLink())
+                    .append(Component.literal(" — Click to configure Tabbuso").withStyle(ChatFormatting.GRAY)));
                 return 1;
             }
-            if (command.strip().equals("tabbuso backend")) {
+            if (action == TabCommandConfig.Action.CONFIG) {
+                client.schedule(() -> {
+                    if (client.player != null) client.setScreen(new TabConfigScreen(null));
+                });
+                return 1;
+            }
+            if (action == TabCommandConfig.Action.BACKEND) {
                 var backend = NativeEngine.backend();
                 client.gui.getChat().addMessage(message("Backend: " + backend.name() + " | ABI: " + backend.abiVersion() + " | Java: " + Runtime.version(), false));
                 return 1;
             }
-            var path = FabricLoader.getInstance().getConfigDir().resolve("tabbuso.properties");
-            for (String line : TabCommandConfig.run(path, command).split("\\R")) {
-                client.gui.getChat().addMessage(message(line, false));
-            }
+            client.gui.getChat().addMessage(message("/tabbuso — Version and author", false));
+            client.gui.getChat().addMessage(Component.empty().append(menuLink())
+                .append(Component.literal(" — /tabbuso config").withStyle(ChatFormatting.GRAY)));
+            client.gui.getChat().addMessage(message("/tabbuso backend — Native backend details", false));
+            client.gui.getChat().addMessage(message("/tabbuso help — Available commands", false));
             return 1;
         } catch (Exception error) {
             client.gui.getChat().addMessage(message(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage(), true));
