@@ -53,8 +53,7 @@ public final class TabRenderer {
     private final BetterPingBridge betterPing = BetterPingBridge.create();
     private int pingWidth = 13;
     private float originX, originY;
-    private final Backend backend;
-    private final PlayerBuffer buffer = new PlayerBuffer();
+    private final TabLayout layout = new TabLayout();
     private final ArrayList<PlayerInfo> entries = new ArrayList<>();
     private final ArrayList<Row> rows = new ArrayList<>();
     private final ArrayList<Line> headerLines = new ArrayList<>();
@@ -86,8 +85,7 @@ public final class TabRenderer {
         this.hud = hud;
         this.ordering = ordering;
         this.latency = latency;
-        this.backend = NativeEngine.backend();
-        LOGGER.info("[Tabbuso renderer] replacement initialized backend={}", backend.name());
+        LOGGER.info("[Tabbuso renderer] replacement initialized backend=Java");
     }
 
     private static Component overrideText(Component original, String value) {
@@ -160,8 +158,6 @@ public final class TabRenderer {
         drawHeads = heads && (client.isLocalServer() || network.getConnection().isEncrypted());
         var font = client.font;
         rows.clear();
-        buffer.prepareLayout(count);
-        boolean packPlayers = buffer.needsRecords();
         int nameWidth = 0;
         int scoreWidth = 0;
         var format = objective == null ? null : objective.numberFormatOrDefault(StyledFormat.PLAYER_LIST_DEFAULT);
@@ -180,19 +176,18 @@ public final class TabRenderer {
             nameWidth = Math.max(nameWidth, nw);
             scoreWidth = Math.max(scoreWidth, sw);
             rows.add(new Row(entry, name, nw, score, sw, drawHeads ? entry.getSkin() : null, spectator ? 0x90ffffff : 0xffffffff));
-            if (packPlayers) buffer.set(i, nw, entry.getLatency(), spectator ? 1 : 0, entry.getTabListOrder());
         }
         int limit = settings.rowLimit(available, count);
-        buffer.compute(backend, limit);
+        layout.compute(count, limit);
         pingWidth = betterPing.active() ? 58 : 13;
         cellWidth = Math.max(16, (drawHeads ? 9 : 0) + nameWidth + (scoreWidth == 0 ? 0 : scoreWidth + 4) + pingWidth);
-        gridWidth = buffer.columns() == 0 ? 0 : buffer.columns() * (cellWidth + GAP) - GAP;
+        gridWidth = layout.columns() == 0 ? 0 : layout.columns() * (cellWidth + GAP) - GAP;
         int wrapWidth = Math.max(1, Math.max(gridWidth, (int) ((width - 8) / preferredScale)));
         int hw = makeLines(headerLines, overrideText(header, settings.customHeader()), wrapWidth);
         int fw = makeLines(footerLines, overrideText(footer, settings.customFooter()), wrapWidth);
         contentWidth = Math.max(1, Math.max(gridWidth, Math.max(hw, fw)) + 2);
         gridY = headerLines.isEmpty() ? 0 : headerLines.size() * ROW_HEIGHT + 1;
-        footerY = gridY + buffer.rows() * ROW_HEIGHT + (count == 0 ? 0 : 1);
+        footerY = gridY + layout.rows() * ROW_HEIGHT + (count == 0 ? 0 : 1);
         totalHeight = Math.max(1, footerY + footerLines.size() * ROW_HEIGHT + 2);
         scale = settings.autoFit() ? Math.min(preferredScale, Math.min((width - 4f) / contentWidth, (height - 8f) / totalHeight)) : preferredScale;
         originX = settings.originX(width, contentWidth * scale);
@@ -214,7 +209,7 @@ public final class TabRenderer {
             for (var line : footerLines) if (hasAnimation(line.text())) { animatedText = true; break; }
         }
         if (nextLog == 0 || end - nextLog >= 0) {
-            LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={} header_lines={} footer_lines={}", backend.name(), count, buffer.columns(), buffer.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getGuiScale(), settings.autoFit(), buffer.capacityBytes(), drawHeads, objective != null, headerLines.size(), footerLines.size());
+            LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={} header_lines={} footer_lines={}", "Java", count, layout.columns(), layout.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getGuiScale(), settings.autoFit(), 0, drawHeads, objective != null, headerLines.size(), footerLines.size());
             CachedTabText.report();
             TabTextureCache.report();
             nextLog = end + 5_000_000_000L;
@@ -280,17 +275,17 @@ public final class TabRenderer {
             drawLines(context, headerLines, 0);
             int left = (contentWidth - gridWidth) / 2;
             if (!rows.isEmpty()) {
-                context.fill(left - 1, gridY - 1, left + gridWidth + 1, gridY + buffer.rows() * ROW_HEIGHT, 0x80000000);
+                context.fill(left - 1, gridY - 1, left + gridWidth + 1, gridY + layout.rows() * ROW_HEIGHT, 0x80000000);
             }
             for (int i = 0; i < rows.size(); i++) {
-                int x = left + buffer.column(i) * (cellWidth + GAP);
-                int y = gridY + buffer.row(i) * ROW_HEIGHT;
+                int x = left + layout.column(i) * (cellWidth + GAP);
+                int y = gridY + layout.row(i) * ROW_HEIGHT;
                 if (BACKGROUNDS && mode != TabRenderBenchmark.Mode.NO_ROW_BACKGROUNDS) context.fill(x, y, x + cellWidth, y + 8, 0x20ffffff);
             }
             for (int i = 0; i < rows.size(); i++) {
                 var row = rows.get(i);
-                int x = left + buffer.column(i) * (cellWidth + GAP);
-                int y = gridY + buffer.row(i) * ROW_HEIGHT;
+                int x = left + layout.column(i) * (cellWidth + GAP);
+                int y = gridY + layout.row(i) * ROW_HEIGHT;
                 if (row.skin() != null && mode != TabRenderBenchmark.Mode.NO_HEADS) PlayerFaceRenderer.draw(context, row.skin(), x, y, 8);
                 if (NAMES && mode != TabRenderBenchmark.Mode.NO_NAMES) context.drawString(font, row.name(), x + (drawHeads ? 9 : 0), y, row.color(), SHADOW && mode != TabRenderBenchmark.Mode.NO_NAME_SHADOW);
                 if (row.score() != null && row.scoreWidth() > 0) {
