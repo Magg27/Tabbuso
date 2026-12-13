@@ -160,7 +160,8 @@ public final class TabRenderer {
         drawHeads = heads && (client.isLocalServer() || network.getConnection().isEncrypted());
         var font = client.font;
         rows.clear();
-        buffer.prepare(count);
+        buffer.prepareLayout(count);
+        boolean packPlayers = buffer.needsRecords();
         int nameWidth = 0;
         int scoreWidth = 0;
         var format = objective == null ? null : objective.numberFormatOrDefault(StyledFormat.PLAYER_LIST_DEFAULT);
@@ -179,7 +180,7 @@ public final class TabRenderer {
             nameWidth = Math.max(nameWidth, nw);
             scoreWidth = Math.max(scoreWidth, sw);
             rows.add(new Row(entry, name, nw, score, sw, drawHeads ? entry.getSkin() : null, spectator ? 0x90ffffff : 0xffffffff));
-            buffer.set(i, nw, entry.getLatency(), spectator ? 1 : 0, entry.getTabListOrder());
+            if (packPlayers) buffer.set(i, nw, entry.getLatency(), spectator ? 1 : 0, entry.getTabListOrder());
         }
         int limit = settings.rowLimit(available, count);
         buffer.compute(backend, limit);

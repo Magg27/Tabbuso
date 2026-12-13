@@ -34,7 +34,7 @@ public final class JavaBackend implements Backend {
         return result;
     }
 
-    private static int pingIcon(int ping) {
+    static int pingIcon(int ping) {
         if (ping < 0) return 5;
         if (ping < 150) return 0;
         if (ping < 300) return 1;
