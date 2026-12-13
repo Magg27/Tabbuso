@@ -17,11 +17,12 @@ public final class NativeEngine {
     }
 
     private static Backend initialize() {
-        loadLibrary();
-        String requested = System.getProperty("tabbuso.backend", "auto");
+        String requested = System.getProperty("tabbuso.backend", "java");
+        if (requested.equals("java")) return checked(new JavaBackend());
         if (!requested.equals("auto") && !requested.equals("jni") && !requested.equals("panama")) {
             throw new IllegalArgumentException("Unknown backend: " + requested);
         }
+        loadLibrary();
         if (!requested.equals("jni") && Runtime.version().feature() >= 22) {
             try {
                 var type = Class.forName("au.magg.tabbuso.PanamaBackend");
