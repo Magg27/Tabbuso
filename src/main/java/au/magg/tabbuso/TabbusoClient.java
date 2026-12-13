@@ -6,6 +6,6 @@ import org.slf4j.LoggerFactory;
 public final class TabbusoClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        LoggerFactory.getLogger("Tabbuso").info("Tabbuso backend: Java");
+        if (TabProfile.ENABLED) LoggerFactory.getLogger("Tabbuso").info("Tabbuso profiling enabled");
     }
 }

@@ -85,7 +85,7 @@ public final class TabRenderer {
         this.hud = hud;
         this.ordering = ordering;
         this.latency = latency;
-        LOGGER.info("[Tabbuso renderer] replacement initialized backend=Java");
+        if (TabProfile.ENABLED) LOGGER.info("[Tabbuso renderer] replacement initialized");
     }
 
     private static Component overrideText(Component original, String value) {
@@ -146,7 +146,7 @@ public final class TabRenderer {
         screenWidth = width;
         screenHeight = height;
         lastPreferredScale = preferredScale;
-        long start = System.nanoTime();
+        long start = TabProfile.ENABLED ? System.nanoTime() : 0L;
         if (profile != null) profile.collectBegin(start);
         entries.clear();
         entries.addAll(network.getListedOnlinePlayers());
@@ -208,8 +208,8 @@ public final class TabRenderer {
         if (!animatedText) {
             for (var line : footerLines) if (hasAnimation(line.text())) { animatedText = true; break; }
         }
-        if (nextLog == 0 || end - nextLog >= 0) {
-            LOGGER.info("[Tabbuso renderer] backend={} players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={} header_lines={} footer_lines={}", "Java", count, layout.columns(), layout.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getGuiScale(), settings.autoFit(), 0, drawHeads, objective != null, headerLines.size(), footerLines.size());
+        if (TabProfile.ENABLED && (nextLog == 0 || end - nextLog >= 0)) {
+            LOGGER.info("[Tabbuso renderer] players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={} header_lines={} footer_lines={}", count, layout.columns(), layout.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getGuiScale(), settings.autoFit(), 0, drawHeads, objective != null, headerLines.size(), footerLines.size());
             CachedTabText.report();
             TabTextureCache.report();
             nextLog = end + 5_000_000_000L;

@@ -1,6 +1,6 @@
 # Tabbuso
 
-Tabbuso is a highly performant & customisable Fabric mod for Minecraft, designed to improve the functionality and performance of the player list.
+Tabbuso is a highly performant customisable Fabric mod for Minecraft, designed to improve the functionality and performance of the player list.
 
 Built with Java, Tabbuso uses efficient player list processing and GPU texture caching to minimise the performance impact of displaying large numbers of players.
 
@@ -41,3 +41,7 @@ Tabbuso was originally inspired by [Tabby](https://modrinth.com/mod/tabby), with
 ## Licence
 
 Tabbuso is licensed under the [GNU General Public License v3.0](LICENSE).
+
+## Profiling
+
+Profiling is disabled by default. To enable performance, renderer and cache diagnostics, add `-Dtabbuso.profile=true` to your Minecraft JVM arguments.

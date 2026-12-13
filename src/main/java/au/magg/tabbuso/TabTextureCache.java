@@ -39,12 +39,12 @@ public final class TabTextureCache {
                                boolean animated, Consumer<GuiGraphics> draw) {
         if (!ENABLED || failed) return false;
         if (animated && !CACHE_ANIMATED) {
-            animatedSkips++;
+            if (TabProfile.ENABLED) animatedSkips++;
             return false;
         }
         var m = context.pose();
         if (m.m00() != 1f || m.m11() != 1f || m.m01() != 0f || m.m10() != 0f || m.m20() != 0f || m.m21() != 0f) {
-            transformSkips++;
+            if (TabProfile.ENABLED) transformSkips++;
             return false;
         }
         int w = client.getWindow().getWidth();
@@ -57,7 +57,7 @@ public final class TabTextureCache {
                 ((TabTextureDrawAccessor) (Object) context).tabbuso$drawTexture(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, framebuffer.getColorTextureView(),
                     RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), 0, 0, gw, gh, 0f, 1f, 1f, 0f, 0xffffffff);
-                hits++;
+                if (TabProfile.ENABLED) hits++;
                 return true;
             }
             if (!pending) {
@@ -72,7 +72,7 @@ public final class TabTextureCache {
                 pendingGuiWidth = gw;
                 pendingGuiHeight = gh;
                 pending = true;
-                misses++;
+                if (TabProfile.ENABLED) misses++;
             }
         } catch (RuntimeException | LinkageError error) {
             fail(error);
@@ -83,7 +83,7 @@ public final class TabTextureCache {
     public static void renderPending(GuiRenderer main, GpuBufferSlice fog, MultiBufferSource.BufferSource consumers,
                                      SubmitNodeCollector queue, FeatureRenderDispatcher dispatcher) {
         if (!pending || failed || main == renderer) return;
-        long start = System.nanoTime();
+        long start = TabProfile.ENABLED ? System.nanoTime() : 0L;
         boolean saved = false;
         try {
             mainRenderer = main;
@@ -108,10 +108,12 @@ public final class TabTextureCache {
             guiWidth = pendingGuiWidth;
             guiHeight = pendingGuiHeight;
             ready = true;
-            long duration = System.nanoTime() - start;
-            builds++;
-            buildNanos += duration;
-            maxBuildNanos = Math.max(maxBuildNanos, duration);
+            if (TabProfile.ENABLED) {
+                long duration = System.nanoTime() - start;
+                builds++;
+                buildNanos += duration;
+                maxBuildNanos = Math.max(maxBuildNanos, duration);
+            }
         } catch (RuntimeException | LinkageError error) {
             fail(error);
         } finally {
@@ -167,7 +169,7 @@ public final class TabTextureCache {
     }
 
     public static void report() {
-        if (!ENABLED) return;
+        if (!ENABLED || !TabProfile.ENABLED) return;
         long total = hits + misses;
         LOGGER.info("[Tabbuso texture] enabled={} ready={} hits={} misses={} hit_percent={} builds={} build_avg_us={} build_max_us={} attachment_bytes={} animated_skips={} transform_skips={}",
             !failed, ready, hits, misses, total == 0 ? 0 : hits * 100 / total, builds,

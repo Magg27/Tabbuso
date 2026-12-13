@@ -3,6 +3,7 @@ package au.magg.tabbuso;
 import java.util.Locale;
 
 public final class TabProfile {
+    public static final boolean ENABLED = Boolean.getBoolean("tabbuso.profile");
     private static final long WINDOW = 5_000_000_000L;
     private long start;
     private long previous;

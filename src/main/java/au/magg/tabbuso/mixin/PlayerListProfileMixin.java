@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(PlayerTabOverlay.class)
 public abstract class PlayerListProfileMixin implements au.magg.tabbuso.TabPreviewAccess {
     @Unique private static final Logger tabbuso$logger = LoggerFactory.getLogger("Tabbuso");
-    @Unique private static final boolean tabbuso$enabled = Boolean.parseBoolean(System.getProperty("tabbuso.profile", "true"));
+    @Unique private static final boolean tabbuso$enabled = TabProfile.ENABLED;
     @Shadow @Final private Minecraft minecraft;
     @Shadow @Final private static Comparator<PlayerInfo> PLAYER_COMPARATOR;
     @Shadow private Component header;

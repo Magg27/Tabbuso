@@ -96,25 +96,7 @@ public final class TabClientCommands {
                     .append(menuLink()));
                 return 1;
             }
-            if (action == TabCommandConfig.Action.CONFIG) {
-                openConfig();
-                return 1;
-            }
-            if (action == TabCommandConfig.Action.BACKEND) {
-                client.gui.getChat().addMessage(message("Backend: Java | Runtime: " + Runtime.version(), false));
-                return 1;
-            }
-            client.gui.getChat().addMessage(Component.empty()
-                .append(Component.literal("Tabbuso\n").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD))
-                .append(Component.literal("/tabbuso").withStyle(ChatFormatting.DARK_RED))
-                .append(Component.literal(" — Version and author\n").withStyle(ChatFormatting.GRAY))
-                .append(Component.literal("/tabbuso config").withStyle(ChatFormatting.DARK_RED))
-                .append(Component.literal(" — Open settings\n").withStyle(ChatFormatting.GRAY))
-                .append(Component.literal("/tabbuso backend").withStyle(ChatFormatting.DARK_RED))
-                .append(Component.literal(" — Java runtime details\n").withStyle(ChatFormatting.GRAY))
-                .append(Component.literal("/tabbuso help").withStyle(ChatFormatting.DARK_RED))
-                .append(Component.literal(" — Available commands\n").withStyle(ChatFormatting.GRAY))
-                .append(menuLink()));
+            openConfig();
             return 1;
         } catch (Exception error) {
             client.gui.getChat().addMessage(message(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage(), true));

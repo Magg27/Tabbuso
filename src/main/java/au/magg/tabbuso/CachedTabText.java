@@ -40,10 +40,10 @@ public final class CachedTabText implements FormattedCharSequence {
 
     public Font.PreparedText get(Font font, float px, float py, int tint, boolean dropShadow, boolean track, int bg) {
         if (drawable != null && fontGeneration == generation && renderer == font && x == px && y == py && color == tint && shadow == dropShadow && trackEmpty == track && background == bg) {
-            hits++;
+            if (TabProfile.ENABLED) hits++;
             return drawable;
         }
-        misses++;
+        if (TabProfile.ENABLED) misses++;
         return null;
     }
 
@@ -60,6 +60,7 @@ public final class CachedTabText implements FormattedCharSequence {
     }
 
     public static void report() {
+        if (!TabProfile.ENABLED) return;
         long total = hits + misses;
         LoggerFactory.getLogger("Tabbuso").info("[Tabbuso glyphs] enabled={} hits={} misses={} hit_percent={}", ENABLED, hits, misses, total == 0 ? 0 : 100 * hits / total);
         hits = 0;

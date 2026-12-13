@@ -3,8 +3,8 @@ package au.magg.tabbuso;
 import java.util.List;
 
 public final class TabCommandConfig {
-    public enum Action { ROOT, CONFIG, BACKEND, HELP }
-    public static final List<String> SUBCOMMANDS = List.of("config", "backend", "help");
+    public enum Action { ROOT, CONFIG }
+    public static final List<String> SUBCOMMANDS = List.of("config");
 
     private TabCommandConfig() {}
 
@@ -17,9 +17,7 @@ public final class TabCommandConfig {
         return switch (command.substring(7).strip()) {
             case "" -> Action.ROOT;
             case "config" -> Action.CONFIG;
-            case "backend" -> Action.BACKEND;
-            case "help" -> Action.HELP;
-            default -> throw new IllegalArgumentException("Unknown command. Use /tabbuso help");
+            default -> throw new IllegalArgumentException("Unknown command. Use /tabbuso or /tabbuso config");
         };
     }
 }
