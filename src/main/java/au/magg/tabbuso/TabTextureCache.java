@@ -29,7 +29,10 @@ public final class TabTextureCache {
     private static final boolean CROP = Boolean.parseBoolean(System.getProperty("tabbuso.cropCache", "true"));
     private static final boolean CACHE_ANIMATED = Boolean.getBoolean("tabbuso.textureCacheAnimated");
     private static final boolean SINGLE_PASS = Boolean.parseBoolean(System.getProperty("tabbuso.singlePass", "true"));
-    private static long refreshReuses;
+    private static final boolean OPEN_SINGLE_PASS = Boolean.parseBoolean(System.getProperty("tabbuso.openSinglePass", "true"));
+    private static final boolean COLD_SINGLE_PASS = Boolean.getBoolean("tabbuso.coldSinglePass");
+    private static boolean pendingOpening;
+    private static long refreshReuses, openingReuses, coldReuses;
     private static final long MAX_PIXELS = 3840L * 2160L;
     private static GuiRenderState state;
     private static GuiRenderer renderer, mainRenderer;
@@ -46,7 +49,7 @@ public final class TabTextureCache {
     private TabTextureCache() {}
 
     public static boolean draw(Minecraft client, GuiGraphics context, Object currentOwner, long currentGeneration,
-                               boolean animated, float left, float top, float right, float bottom, float scale, boolean cropEligible, Consumer<GuiGraphics> draw) {
+                               boolean animated, boolean opening, float left, float top, float right, float bottom, float scale, boolean cropEligible, Consumer<GuiGraphics> draw) {
         if (!ENABLED || failed) return false;
         if (animated && !CACHE_ANIMATED) {
             if (TabProfile.ENABLED) animatedSkips++;
@@ -78,6 +81,7 @@ public final class TabTextureCache {
                 var capture = new GuiGraphics(client, state, 0, 0);
                 if (desired.cropped()) capture.pose().translate(-desired.x(), -desired.y());
                 draw.accept(capture);
+                pendingOpening = opening;
                 pendingOwner = currentOwner;
                 pendingGeneration = currentGeneration;
                 pendingBounds = desired;
@@ -91,10 +95,22 @@ public final class TabTextureCache {
                 pending = true;
                 if (TabProfile.ENABLED) misses++;
             }
-            if (SINGLE_PASS && compatible && pending && pendingOwner == currentOwner && pendingGeneration == currentGeneration && desired.equals(pendingBounds) && pendingWindowWidth == w && pendingWindowHeight == h && pendingGuiWidth == gw && pendingGuiHeight == gh) {
-                present(context, bounds);
-                if (TabProfile.ENABLED) refreshReuses++;
-                return true;
+            if (SINGLE_PASS && pending && pendingOwner == currentOwner && pendingGeneration == currentGeneration && desired.equals(pendingBounds) && pendingWindowWidth == w && pendingWindowHeight == h && pendingGuiWidth == gw && pendingGuiHeight == gh) {
+                boolean existing = framebuffer != null && width == pendingWidth && height == pendingHeight;
+                if (compatible || (OPEN_SINGLE_PASS && existing)) {
+                    present(context, desired);
+                    if (TabProfile.ENABLED) {
+                        refreshReuses++;
+                        if (!compatible) openingReuses++;
+                    }
+                    return true;
+                }
+                if (COLD_SINGLE_PASS) {
+                    ensureFramebuffer();
+                    present(context, desired);
+                    if (TabProfile.ENABLED) coldReuses++;
+                    return true;
+                }
             }
         } catch (RuntimeException | LinkageError error) {
             fail(error);
@@ -120,6 +136,23 @@ public final class TabTextureCache {
         return caller == renderer && pending && pendingBounds.cropped() ? pendingHeight : original;
     }
 
+    private static void ensureFramebuffer() {
+        if (framebuffer == null || width != pendingWidth || height != pendingHeight) {
+            ready = false;
+            if (framebuffer != null) {
+                framebuffer.destroyBuffers();
+                destructions++;
+                if (TabProfile.ENABLED) LOGGER.info("[Tabbuso lifecycle] framebuffer destroyed allocations={} destructions={}", allocations, destructions);
+            }
+            framebuffer = null;
+            framebuffer = new TextureTarget("Tabbuso texture cache", pendingWidth, pendingHeight, true);
+            allocations++;
+            if (TabProfile.ENABLED) LOGGER.info("[Tabbuso lifecycle] framebuffer allocated width={} height={} allocations={} destructions={}", pendingWidth, pendingHeight, allocations, destructions);
+        }
+        width = pendingWidth;
+        height = pendingHeight;
+    }
+
     public static void renderPending(GuiRenderer main, GpuBufferSlice fog, MultiBufferSource.BufferSource consumers,
                                      SubmitNodeCollector queue, FeatureRenderDispatcher dispatcher) {
         if (!pending || failed || main == renderer) return;
@@ -128,19 +161,7 @@ public final class TabTextureCache {
         try {
             mainRenderer = main;
             ready = false;
-            if (framebuffer == null || width != pendingWidth || height != pendingHeight) {
-                if (framebuffer != null) {
-                    framebuffer.destroyBuffers();
-                    destructions++;
-                    if (TabProfile.ENABLED) LOGGER.info("[Tabbuso lifecycle] framebuffer destroyed allocations={} destructions={}", allocations, destructions);
-                }
-                framebuffer = null;
-                framebuffer = new TextureTarget("Tabbuso texture cache", pendingWidth, pendingHeight, true);
-                allocations++;
-                if (TabProfile.ENABLED) LOGGER.info("[Tabbuso lifecycle] framebuffer allocated width={} height={} allocations={} destructions={}", pendingWidth, pendingHeight, allocations, destructions);
-            }
-            width = pendingWidth;
-            height = pendingHeight;
+            ensureFramebuffer();
             if (renderer == null) renderer = new GuiRenderer(state, consumers, queue, dispatcher, List.of());
             RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(framebuffer.getColorTexture(), 0, framebuffer.getDepthTexture(), 1.0);
             RenderSystem.backupProjectionMatrix();
@@ -162,6 +183,7 @@ public final class TabTextureCache {
                 builds++;
                 buildNanos += duration;
                 maxBuildNanos = Math.max(maxBuildNanos, duration);
+                if (pendingOpening || duration > 4_000_000L) LOGGER.info("[Tabbuso rebuild] opening={} build_us={} width={} height={}", pendingOpening, duration / 1000, width, height);
             }
         } catch (RuntimeException | LinkageError error) {
             fail(error);
@@ -232,7 +254,8 @@ public final class TabTextureCache {
             framebuffer == null ? 0 : (long) width * height * 8, animatedSkips, transformSkips);
         if (bounds != null && framebuffer != null) LOGGER.info("[Tabbuso crop] cropped={} x={} y={} width={} height={} attachment_bytes={} full_window_bytes={}", bounds.cropped(), bounds.x(), bounds.y(), width, height, bounds.attachmentBytes(), (long)windowWidth * windowHeight * 8);
         LOGGER.info("[Tabbuso singlepass] enabled={} reused_on_refresh={} texture_presentations={}", SINGLE_PASS, refreshReuses, hits + refreshReuses);
-        refreshReuses = 0;
+        LOGGER.info("[Tabbuso opening cache] existing_buffer_reuses={} cold_buffer_reuses={} cold_enabled={}", openingReuses, coldReuses, COLD_SINGLE_PASS);
+        refreshReuses = openingReuses = coldReuses = 0;
         hits = misses = builds = buildNanos = maxBuildNanos = animatedSkips = transformSkips = 0;
     }
 }

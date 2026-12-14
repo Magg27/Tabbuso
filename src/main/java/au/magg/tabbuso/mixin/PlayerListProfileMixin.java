@@ -119,7 +119,7 @@ public abstract class PlayerListProfileMixin implements au.magg.tabbuso.TabPrevi
     @Inject(method = "setVisible", at = @At("HEAD"))
     private void tabbuso$visibility(boolean visible, CallbackInfo ci) {
         if (!visible && tabbuso$renderer != null) {
-            tabbuso$renderer.invalidate();
+            tabbuso$renderer.hidden();
         }
         if (!visible && tabbuso$profile != null) {
             tabbuso$log(tabbuso$profile.close());

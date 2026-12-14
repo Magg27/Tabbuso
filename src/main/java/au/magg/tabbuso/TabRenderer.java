@@ -2,6 +2,7 @@ package au.magg.tabbuso;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
@@ -29,7 +30,7 @@ public final class TabRenderer {
         void draw(GuiGraphics context, int width, int x, int y, PlayerInfo entry);
     }
 
-    private record Row(PlayerInfo entry, FormattedCharSequence name, int nameWidth, FormattedCharSequence score, int scoreWidth, PlayerSkin skin, int color) {}
+    private record Row(PlayerInfo entry, FormattedCharSequence name, int nameWidth, FormattedCharSequence score, int scoreWidth, PlayerSkin skin, int color, TabPreparedText<FormattedCharSequence> preparedName, TabPreparedText<FormattedCharSequence> preparedScore) {}
     private record Line(FormattedCharSequence text, int width) {}
     private record VisualRow(PlayerInfo entry, TabVisualState.Text name, int nameWidth, TabVisualState.Text score, int scoreWidth, PlayerSkin skin, int color, int latency) {}
     private record GridGeometry(int columns, int rows, int cellWidth, int gridWidth, int left, int gridY, int pingWidth, float originX, float originY, float scale, boolean drawHeads) {}
@@ -48,6 +49,12 @@ public final class TabRenderer {
     private static final boolean SHADOW = Boolean.parseBoolean(System.getProperty("tabbuso.shadow", "true"));
     private static final boolean BACKGROUNDS = Boolean.parseBoolean(System.getProperty("tabbuso.backgrounds", "true"));
     private static final boolean LATENCY = Boolean.parseBoolean(System.getProperty("tabbuso.latency", "true"));
+    private static final boolean RETAIN = Boolean.parseBoolean(System.getProperty("tabbuso.retainCache", "true"));
+    private static final boolean REUSE_TEXT = Boolean.parseBoolean(System.getProperty("tabbuso.reuseText", "true"));
+    private final TabOpenState openState = new TabOpenState();
+    private net.minecraft.client.gui.Font lastFont;
+    private long openingStart, openingPrepared, textReuses, textBuilds;
+    private boolean opening;
     private long fontEpoch = -1;
     private long textureGeneration;
     private boolean animatedText;
@@ -104,7 +111,21 @@ public final class TabRenderer {
         return value.isEmpty() ? original : value.equals("null") ? null : Component.literal(value);
     }
 
+    public void hidden() {
+        if (!openState.hide()) return;
+        if (!RETAIN) {
+            invalidate();
+            return;
+        }
+        benchmark.interrupt();
+        opening = false;
+        nextRefresh = 0;
+    }
+
     public void invalidate() {
+        openState.reset();
+        opening = false;
+        lastFont = null;
         TabTextureCache.invalidate(this);
         visualState.clear();
         previousPlanFrame = null;
@@ -131,6 +152,7 @@ public final class TabRenderer {
     public boolean prepareWithSettings(GuiGraphics context, int width, Scoreboard scoreboard, Objective objective, Component header, Component footer, TabProfile profile, TabSettings settings) {
         var network = client.getConnection();
         if (network == null || width <= 4 || context.guiHeight() <= 8) {
+            invalidate();
             return false;
         }
         if (objective != null && objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
@@ -143,10 +165,13 @@ public final class TabRenderer {
         }
         fallbackLogged = false;
         long now = System.nanoTime();
+        opening = openState.open();
+        if (opening && TabProfile.ENABLED) openingStart = now;
         int height = context.guiHeight();
         float preferredScale = settings.factor(client.getWindow().getGuiScale());
         boolean settingsChanged = !settings.equals(lastSettings);
-        boolean contextChanged = settingsChanged || fontEpoch != CachedTabText.epoch() || connection != network || lastObjective != objective || screenWidth != width || screenHeight != height || lastPreferredScale != preferredScale;
+        boolean fontChanged = fontEpoch != CachedTabText.epoch() || lastFont != client.font;
+        boolean contextChanged = settingsChanged || fontChanged || connection != network || lastObjective != objective || screenWidth != width || screenHeight != height || lastPreferredScale != preferredScale;
         boolean gridRefresh = contextChanged || nextRefresh == 0 || now - nextRefresh >= 0;
         boolean sampleDecorations = decorationClock.sample(now, contextChanged || nextRefresh == 0);
         if (!sampleDecorations) {
@@ -171,14 +196,19 @@ public final class TabRenderer {
             return true;
         }
         if (textChanged) decorationUpdates++;
-        if (settingsChanged || fontEpoch != CachedTabText.epoch() || connection != network || screenWidth != width || screenHeight != height || lastPreferredScale != preferredScale) adaptive.reset();
-        if (connection != network || fontEpoch != CachedTabText.epoch() || screenWidth != width || screenHeight != height || lastPreferredScale != preferredScale || lastObjective != objective) TabTextureCache.invalidate(this);
+        if (settingsChanged || fontChanged || connection != network || screenWidth != width || screenHeight != height || lastPreferredScale != preferredScale) adaptive.reset();
+        if (connection != network || fontChanged || screenWidth != width || screenHeight != height || lastPreferredScale != preferredScale || lastObjective != objective) TabTextureCache.invalidate(this);
         if (settingsChanged) {
             TabTextureCache.invalidate(this);
             nextLog = 0;
             lastSettings = settings;
         }
+        var previousRows = new IdentityHashMap<PlayerInfo, Row>();
+        if (REUSE_TEXT && !fontChanged && connection == network) {
+            for (var row : rows) previousRows.put(row.entry(), row);
+        }
         fontEpoch = CachedTabText.epoch();
+        lastFont = client.font;
         connection = network;
         lastObjective = objective;
         lastHeader = header;
@@ -197,26 +227,24 @@ public final class TabRenderer {
         if (entries.size() > count) entries.subList(count, entries.size()).clear();
         if (profile != null) profile.collectEnd(System.nanoTime(), count);
         drawHeads = heads && (client.isLocalServer() || network.getConnection().isEncrypted());
-        var font = client.font;
         rows.clear();
         int nameWidth = 0;
         int scoreWidth = 0;
         var format = objective == null ? null : objective.numberFormatOrDefault(StyledFormat.PLAYER_LIST_DEFAULT);
         for (int i = 0; i < count; i++) {
             var entry = entries.get(i);
-            var name = CachedTabText.wrap(hud.getNameForDisplay(entry).getVisualOrderText());
-            int nw = font.width(name);
+            var old = previousRows.get(entry);
+            var name = prepareText(hud.getNameForDisplay(entry).getVisualOrderText(), old == null ? null : old.preparedName());
             boolean spectator = entry.getGameMode() == GameType.SPECTATOR;
-            FormattedCharSequence score = null;
-            int sw = 0;
+            TabPreparedText<FormattedCharSequence> score = null;
             if (objective != null && !spectator) {
                 var value = scoreboard.getPlayerScoreInfo(ScoreHolder.fromGameProfile(entry.getProfile()), objective);
-                score = CachedTabText.wrap(ReadOnlyScoreInfo.safeFormatValue(value, format).getVisualOrderText());
-                sw = font.width(score);
+                score = prepareText(ReadOnlyScoreInfo.safeFormatValue(value, format).getVisualOrderText(), old == null ? null : old.preparedScore());
             }
+            int nw = name.width(), sw = score == null ? 0 : score.width();
             nameWidth = Math.max(nameWidth, nw);
             scoreWidth = Math.max(scoreWidth, sw);
-            rows.add(new Row(entry, name, nw, score, sw, drawHeads ? entry.getSkin() : null, spectator ? 0x90ffffff : 0xffffffff));
+            rows.add(new Row(entry, name.value(), nw, score == null ? null : score.value(), sw, drawHeads ? entry.getSkin() : null, spectator ? 0x90ffffff : 0xffffffff, name, score));
         }
         pingWidth = betterPing.active() ? 58 : 13;
         cellWidth = Math.max(16, (drawHeads ? 9 : 0) + nameWidth + (scoreWidth == 0 ? 0 : scoreWidth + 4) + pingWidth);
@@ -239,9 +267,15 @@ public final class TabRenderer {
         if (changed) { textureGeneration++; changedRefreshes++; }
         else unchangedRefreshes++;
         long end = System.nanoTime();
+        if (opening && TabProfile.ENABLED) openingPrepared = end;
+        if (TabProfile.ENABLED && (opening || end - start > 4_000_000L)) {
+            LOGGER.info("[Tabbuso refresh] opening={} players={} changed={} prepare_us={}", opening, count, changed, (end - start) / 1000);
+        }
         nextRefresh = end + REFRESH;
         if (TabProfile.ENABLED && (nextLog == 0 || end - nextLog >= 0)) {
             LOGGER.info("[Tabbuso renderer] players={} columns={} rows={} refresh_us={} mode={} requested_gui_scale={} preferred_factor={} scale={} effective_gui_scale={} auto_fit={} buffer_bytes={} heads={} objective={} header_lines={} footer_lines={}", count, layout.columns(), layout.rows(), (end - start) / 1000, settings.layoutMode(), settings.tabGuiScale(), preferredScale, scale, scale * client.getWindow().getGuiScale(), (automatic || settings.autoFit()), 0, drawHeads, objective != null, headerLines.size(), footerLines.size());
+            LOGGER.info("[Tabbuso prepared] enabled={} reused={} built={}", REUSE_TEXT, textReuses, textBuilds);
+            textReuses = textBuilds = 0;
             CachedTabText.report();
             TabTextureCache.report();
             LOGGER.info("[Tabbuso dirtycache] enabled={} changed={} unchanged={} forced={}", CONTENT_CACHE, changedRefreshes, unchangedRefreshes, force);
@@ -266,6 +300,17 @@ public final class TabRenderer {
         if (plan.full()) plannedFull++;
         else if (plan.changed() == 0) plannedUnchanged++;
         else plannedPartial++;
+    }
+
+    private TabPreparedText<FormattedCharSequence> prepareText(FormattedCharSequence raw, TabPreparedText<FormattedCharSequence> previous) {
+        var key = visualText(raw);
+        boolean reusable = REUSE_TEXT && !hasAnimation(raw);
+        var value = TabPreparedText.select(previous, key, reusable, () -> CachedTabText.wrap(raw), client.font::width);
+        if (TabProfile.ENABLED) {
+            if (value == previous) textReuses++;
+            else textBuilds++;
+        }
+        return value;
     }
 
     private static TabVisualState.Text visualText(FormattedCharSequence sequence) {
@@ -308,7 +353,7 @@ public final class TabRenderer {
 
     private VisualFrame visualFrame() {
         var players = new ArrayList<VisualRow>(rows.size());
-        for (var row : rows) players.add(new VisualRow(row.entry(), visualText(row.name()), row.nameWidth(), visualText(row.score()), row.scoreWidth(), row.skin(), row.color(), LATENCY ? row.entry().getLatency() : 0));
+        for (var row : rows) players.add(new VisualRow(row.entry(), row.preparedName().key(), row.nameWidth(), row.preparedScore() == null ? null : row.preparedScore().key(), row.scoreWidth(), row.skin(), row.color(), LATENCY ? row.entry().getLatency() : 0));
         return new VisualFrame(gridGeometry(), List.copyOf(players));
     }
 
@@ -355,6 +400,7 @@ public final class TabRenderer {
 
     public void draw(GuiGraphics context) {
         var mode = benchmark.begin(System.nanoTime(), rows.size());
+        boolean cached = false;
         try {
             if (mode == TabRenderBenchmark.Mode.NO_DRAW) return;
             if (!benchmark.isEnabled() && mode == TabRenderBenchmark.Mode.FULL) {
@@ -362,7 +408,7 @@ public final class TabRenderer {
 
                 float left = originX + ((contentWidth - gridWidth) / 2) * scale;
                 float top = originY + gridY * scale;
-                boolean cached = !rows.isEmpty() && TabTextureCache.draw(client, context, this, textureGeneration, animatedText, left, top, left + gridWidth * scale, top + layout.rows() * ROW_HEIGHT * scale, scale, !betterPing.active(), this::drawGrid);
+                cached = !rows.isEmpty() && TabTextureCache.draw(client, context, this, textureGeneration, animatedText, opening, left, top, left + gridWidth * scale, top + layout.rows() * ROW_HEIGHT * scale, scale, !betterPing.active(), this::drawGrid);
 
                 if (!cached) {
 
@@ -376,7 +422,10 @@ public final class TabRenderer {
             drawRaw(context, mode);
 
         } finally {
-            benchmark.end(System.nanoTime());
+            long end = System.nanoTime();
+            if (opening && TabProfile.ENABLED) LOGGER.info("[Tabbuso opening] players={} prepare_us={} submit_us={} total_cpu_us={} texture_presented={}", rows.size(), (openingPrepared - openingStart) / 1000, (end - openingPrepared) / 1000, (end - openingStart) / 1000, cached);
+            opening = false;
+            benchmark.end(end);
         }
     }
 
