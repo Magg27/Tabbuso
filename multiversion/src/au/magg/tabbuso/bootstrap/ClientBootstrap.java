@@ -5,11 +5,11 @@ public final class ClientBootstrap implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         LogManager.getLogger("Tabbuso").info("[Tabbuso universal] minecraft=" + VersionGate.version() + " implementation=" + VersionGate.implementation() + " java=" + System.getProperty("java.version"));
-        if (!VersionGate.baseline()) return;
+        if (!VersionGate.baseline() && !VersionGate.nativeRenderer()) return;
         try {
-            Class.forName("au.magg.tabbuso.TabbusoClient").asSubclass(ClientModInitializer.class).getDeclaredConstructor().newInstance().onInitializeClient();
+            Class.forName(VersionGate.nativeRenderer() ? "au.magg.tabbuso." + VersionGate.namespace() + ".TabbusoClient" : "au.magg.tabbuso.TabbusoClient").asSubclass(ClientModInitializer.class).getDeclaredConstructor().newInstance().onInitializeClient();
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Tabbuso 1.21.11 renderer initialisation failed", e);
+            throw new IllegalStateException("Tabbuso renderer initialisation failed", e);
         }
     }
 }

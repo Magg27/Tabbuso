@@ -65,6 +65,42 @@ def windows():
     return None
 
 
+class BackgroundWindows:
+    def __init__(self):
+        self.foreground = self.focus()
+        self.enabled = os.environ.get("TABBUSO_TEST_BACKGROUND","1") == "1"
+        self.lowered = set()
+
+    @staticmethod
+    def command(args):
+        try:
+            result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors="replace", timeout=1.0)
+            return result.stdout if result.returncode == 0 else None
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+
+    @classmethod
+    def focus(cls):
+        output = cls.command(["xprop", "-root", "_NET_ACTIVE_WINDOW"])
+        match = re.search(r"0x[0-9a-fA-F]+", output or "")
+        return int(match.group(),16) if match and int(match.group(),16) else None
+
+    def update(self, current, wins):
+        if not self.enabled: return
+        test = {int(w,16):(pid,stamp) for processes in current.values() for pid,stamp in processes.items() for w in wins.get(pid,[])}
+        live = {(w,pid,stamp) for w,(pid,stamp) in test.items()}
+        self.lowered.intersection_update(live)
+        focused = self.focus()
+        if focused and focused not in test:
+            self.foreground = focused
+        new = live-self.lowered
+        for w,pid,stamp in new:
+            if self.command([wmctrl,"-ir",hex(w),"-b","add,below"]) is not None:
+                self.lowered.add((w,pid,stamp))
+        if new and self.foreground and self.foreground not in test and self.focus() in {w for w,pid,stamp in new}:
+            self.command([wmctrl,"-ia",hex(self.foreground)])
+
+
 def close_windows(t, wins):
     current=java_processes({t['game']})[t['game']]
     for pid,stamp in current.items():
@@ -113,7 +149,7 @@ def prepare_options(t,backup):
     path=t['game']/'options.txt'
     if path.is_symlink(): raise RuntimeError(f'Symlinked options file: {path}')
     before=path.read_bytes() if path.exists() else None
-    settings={'maxFps':'60','fullscreen':'false'}
+    settings={'maxFps':'30','fullscreen':'false'}
     version=tuple(map(int,t['row']['version'].split('.')))
     if version>=(1,19,4): settings.update(onboardAccessibility='false',narrator='0')
     text=before.decode('utf-8') if before is not None else ''
@@ -134,7 +170,7 @@ def available_mib():
 def classify(log,version,build):
     target=bool(re.search(r'Loading Minecraft '+re.escape(version)+r'(?:\s|$)',log))
     mod=bool(re.search(r'^\s*- tabbuso '+re.escape(build)+r'\s*$',log,re.M))
-    expected='renderer-1.21.11' if version=='1.21.11' else 'bootstrap-only'
+    expected='renderer-'+version if version=='1.21.11' or version.startswith('26.') else 'bootstrap-only'
     init=f'[Tabbuso universal] minecraft={version} implementation={expected} ' in log
     menu='[Tabbuso smoke] TITLE_INIT' in log
     return target and mod and init and menu
@@ -171,7 +207,7 @@ def main():
     assert not out.exists(),f'Report exists: {out}'
     print('Combined report:',out,flush=True)
     print('Test options backups:',backup,flush=True)
-    active=[]; queue=list(plans); results={}; halted=False; interrupted=False; last_launch=-100.; wait_memory=None; initial=time.monotonic(); window_failure=None
+    active=[]; queue=list(plans); results={}; halted=False; interrupted=False; last_launch=-100.; wait_memory=None; initial=time.monotonic(); window_failure=None; background=BackgroundWindows()
     with out.open('x',encoding='utf-8') as report:
         def emit(text):
             report.write(redact(str(text))+'\n'); report.flush()
@@ -199,6 +235,7 @@ def main():
                     if time.monotonic()-window_failure>30: raise RuntimeError('X11 window enumeration unavailable for 30 seconds')
                     time.sleep(0.5); continue
                 window_failure=None
+                background.update(current,wins)
                 for t in list(active):
                     cur=current[t['game']]; t['observed'].update(cur)
                     log=fresh_log(t); v=t['row']['version']

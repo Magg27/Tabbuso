@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 public final class MixinSelector implements IMixinConfigPlugin {
     @Override
     public void onLoad(String mixinPackage) {
-        if (VersionGate.baseline() && MixinEnvironment.getCompatibilityLevel().isLessThan(MixinEnvironment.CompatibilityLevel.JAVA_21)) {
+        if ((VersionGate.baseline() || VersionGate.nativeRenderer()) && MixinEnvironment.getCompatibilityLevel().isLessThan(MixinEnvironment.CompatibilityLevel.JAVA_21)) {
             MixinEnvironment.setCompatibilityLevel(MixinEnvironment.CompatibilityLevel.JAVA_21);
         }
     }
@@ -28,9 +28,9 @@ public final class MixinSelector implements IMixinConfigPlugin {
     public List<String> getMixins() {
         List<String> selected = new ArrayList<String>();
         if ("1.14".equals(VersionGate.version()) || "1.14.1".equals(VersionGate.version()) || "1.14.2".equals(VersionGate.version()) || "1.14.3".equals(VersionGate.version()) || "1.14.4".equals(VersionGate.version()) || "1.15".equals(VersionGate.version()) || "1.15.1".equals(VersionGate.version()) || "1.15.2".equals(VersionGate.version())) selected.add("LegacyTitleProbeMixin0");
-        else selected.add(VersionGate.nativeNames() ? "NativeTitleProbeMixin" : "IntermediaryTitleProbeMixin");
-        if (VersionGate.baseline()) {
-            InputStream stream = MixinSelector.class.getResourceAsStream("/tabbuso-baseline-mixins.txt");
+        else if (!VersionGate.nativeRenderer()) selected.add(VersionGate.nativeNames() ? "NativeTitleProbeMixin" : "IntermediaryTitleProbeMixin");
+        if (VersionGate.baseline() || VersionGate.nativeRenderer()) {
+            InputStream stream = MixinSelector.class.getResourceAsStream(VersionGate.nativeRenderer() ? "/tabbuso-native-" + VersionGate.version() + "-mixins.txt" : "/tabbuso-baseline-mixins.txt");
             if (stream == null) throw new IllegalStateException("Missing baseline mixin registry");
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
                 String line;
