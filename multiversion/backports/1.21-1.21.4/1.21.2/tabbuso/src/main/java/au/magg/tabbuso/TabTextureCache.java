@@ -1,0 +1,212 @@
+package au.magg.tabbuso.v1_21_2;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.platform.GlStateManager;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL30;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import org.joml.Matrix4f;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class TabTextureCache {
+    private static final Logger LOGGER = LoggerFactory.getLogger("Tabbuso");
+    private static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("tabbuso.textureCache", "true"));
+    private static final boolean CROP = Boolean.parseBoolean(System.getProperty("tabbuso.cropCache", "true"));
+    private static final boolean CACHE_ANIMATED = Boolean.getBoolean("tabbuso.textureCacheAnimated");
+    private static TextureTarget framebuffer;
+    private static Object owner;
+    private static long generation;
+    private static boolean ready, failed, capturing, redirected;
+    private static TabCacheBounds bounds;
+    private static int width, height, windowWidth, windowHeight, guiWidth, guiHeight;
+    private static long hits, misses, builds, buildNanos, maxBuildNanos, allocations, destructions, animatedSkips, transformSkips;
+    private static boolean poseRejected, poseAccepted;
+    private static float capturedZ;
+
+    private TabTextureCache() {}
+
+    public static RenderTarget captureTarget() {
+        if (!capturing) return null;
+        redirected = true;
+        return framebuffer;
+    }
+
+    public static boolean draw(Minecraft client, GuiGraphics context, Object currentOwner, long currentGeneration,
+                               boolean animated, boolean opening, float left, float top, float right, float bottom, float scale, boolean cropEligible, Consumer<GuiGraphics> draw) {
+        if (!ENABLED || failed || capturing) return false;
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")) return false;
+        if (GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING) != client.getMainRenderTarget().frameBufferId || GL11.glIsEnabled(GL11.GL_SCISSOR_TEST)) return false;
+        if (animated && !CACHE_ANIMATED) { animatedSkips++; return false; }
+        Matrix4f pose = context.pose().last().pose();
+        if (!TabCachePose.depthOnly(pose.m00(), pose.m01(), pose.m02(), pose.m03(), pose.m10(), pose.m11(), pose.m12(), pose.m13(), pose.m20(), pose.m21(), pose.m22(), pose.m23(), pose.m30(), pose.m31(), pose.m32(), pose.m33())) {
+            if (!poseRejected) { poseRejected = true; LOGGER.warn("[Tabbuso texture] unsupported GUI pose {}", pose); }
+            transformSkips++; return false;
+        }
+        float z = pose.m32();
+        if (!poseAccepted && TabProfile.ENABLED) { poseAccepted = true; LOGGER.info("[Tabbuso texture] depth-only GUI pose z={}", z); }
+        int w = client.getWindow().getWidth(), h = client.getWindow().getHeight();
+        int gw = context.guiWidth(), gh = context.guiHeight(), gs = (int)client.getWindow().getGuiScale();
+        if (w <= 0 || h <= 0 || gw <= 0 || gh <= 0 || gs <= 0) return false;
+        try {
+            boolean same = ready && owner == currentOwner && windowWidth == w && windowHeight == h && guiWidth == gw && guiHeight == gh && capturedZ == z;
+            if (same && generation == currentGeneration) {
+                present(client, context, bounds);
+                hits++;
+                return true;
+            }
+            var desired = TabCacheBounds.choose(w, h, gw, gh, gs, left, top, right, bottom, scale, CROP && cropEligible);
+            if (!desired.fitsTextureLimit(RenderSystem.maxSupportedTextureSize())) return false;
+            long start = System.nanoTime();
+            ready = false;
+            context.flush();
+            var originalGl = new GlState();
+            var originalProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
+            var originalType = RenderSystem.getProjectionType();
+            var capture = new GuiGraphics(client, client.renderBuffers().bufferSource());
+            capture.pose().translate(0f, 0f, z);
+            if (desired.cropped()) capture.pose().translate(-desired.x(), -desired.y(), 0f);
+            try {
+                ensureFramebuffer(desired);
+                if (desired.cropped()) {
+                    var projection = new Matrix4f(originalProjection);
+                    projection.m00(2f / desired.guiWidth());
+                    projection.m11(-2f / desired.guiHeight());
+                    RenderSystem.setProjectionMatrix(projection, originalType);
+                }
+                RenderSystem.colorMask(true, true, true, true);
+                RenderSystem.depthMask(true);
+                framebuffer.setClearColor(0f, 0f, 0f, 0f);
+                framebuffer.clear();
+                framebuffer.bindWrite(true);
+                capturing = true;
+                try { draw.accept(capture); }
+                finally { capture.flush(); }
+                if (GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING) != framebuffer.frameBufferId) throw new IllegalStateException("Offscreen framebuffer binding lost");
+            } finally {
+                capturing = false;
+                try { RenderSystem.setProjectionMatrix(originalProjection, originalType); }
+                finally { originalGl.restore(); }
+            }
+            owner = currentOwner; generation = currentGeneration; bounds = desired;
+            windowWidth = w; windowHeight = h; guiWidth = gw; guiHeight = gh; capturedZ = z; ready = true;
+            long duration = System.nanoTime() - start;
+            misses++; builds++; buildNanos += duration; maxBuildNanos = Math.max(maxBuildNanos, duration);
+            if (TabProfile.ENABLED && (opening || duration > 4_000_000L)) LOGGER.info("[Tabbuso rebuild] opening={} build_us={} width={} height={}", opening, duration / 1000, width, height);
+            present(client, context, desired);
+            return true;
+        } catch (RuntimeException | LinkageError error) {
+            capturing = ready = false; failed = true; owner = null;
+            LOGGER.warn("[Tabbuso texture] disabled after immediate cache failure; using direct renderer", error);
+            return false;
+        }
+    }
+
+    private static void ensureFramebuffer(TabCacheBounds desired) {
+        if (framebuffer == null || width != desired.pixelWidth() || height != desired.pixelHeight()) {
+            release();
+            framebuffer = new TextureTarget(desired.pixelWidth(), desired.pixelHeight(), true);
+            width = desired.pixelWidth(); height = desired.pixelHeight();
+            framebuffer.setFilterMode(GL11.GL_NEAREST);
+            allocations++;
+            if (TabProfile.ENABLED) LOGGER.info("[Tabbuso lifecycle] framebuffer allocated width={} height={} allocations={} destructions={}", width, height, allocations, destructions);
+        }
+    }
+
+    private static void present(Minecraft client, GuiGraphics context, TabCacheBounds region) {
+        var saved = new GlState();
+        var shader = RenderSystem.getShader();
+        int texture = RenderSystem.getShaderTexture(0);
+        float[] color = RenderSystem.getShaderColor().clone();
+        try {
+            context.flush();
+            RenderSystem.disableDepthTest();
+            RenderSystem.depthMask(false);
+            RenderSystem.enableBlend();
+            RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            RenderSystem.disableCull();
+            RenderSystem.setShader(net.minecraft.client.renderer.CoreShaders.POSITION_TEX_COLOR);
+            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+            RenderSystem.setShaderTexture(0, framebuffer.getColorTextureId());
+            float l = region.x(), t = region.y(), r = l + region.guiWidth(), b = t + region.guiHeight();
+            float z = context.pose().last().pose().m32();
+            var builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            builder.addVertex(l,t,z).setUv(0,1).setColor(0xffffffff);
+            builder.addVertex(l,b,z).setUv(0,0).setColor(0xffffffff);
+            builder.addVertex(r,b,z).setUv(1,0).setColor(0xffffffff);
+            builder.addVertex(r,t,z).setUv(1,1).setColor(0xffffffff);
+            BufferUploader.drawWithShader(builder.buildOrThrow());
+        } finally {
+            RenderSystem.setShader(shader);
+            RenderSystem.setShaderTexture(0, texture);
+            RenderSystem.setShaderColor(color[0],color[1],color[2],color[3]);
+            saved.restore();
+        }
+    }
+
+    private static final class GlState {
+        private final int draw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        private final int read = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        private final int[] viewport = new int[4];
+        private final boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        private final boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        private final boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
+        private final boolean cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        private final int srcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+        private final int dstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+        private final int srcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        private final int dstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
+        private final boolean[] colorMask = new boolean[4];
+        GlState() {
+            GL11.glGetIntegerv(GL11.GL_VIEWPORT,viewport);
+            try (var stack = org.lwjgl.system.MemoryStack.stackPush()) {
+                var mask = stack.malloc(4);
+                GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK,mask);
+                for(int i=0;i<4;i++) colorMask[i]=mask.get(i)!=0;
+            }
+        }
+        void restore() {
+            GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER,draw);
+            GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER,read);
+            RenderSystem.viewport(viewport[0],viewport[1],viewport[2],viewport[3]);
+            RenderSystem.depthMask(depthMask);
+            RenderSystem.colorMask(colorMask[0],colorMask[1],colorMask[2],colorMask[3]);
+            if(depth) RenderSystem.enableDepthTest(); else RenderSystem.disableDepthTest();
+            RenderSystem.blendFuncSeparate(srcRgb,dstRgb,srcAlpha,dstAlpha);
+            if(blend) RenderSystem.enableBlend(); else RenderSystem.disableBlend();
+            if(cull) RenderSystem.enableCull(); else RenderSystem.disableCull();
+        }
+    }
+
+    public static void invalidate(Object currentOwner) {
+        if (owner == currentOwner) { owner = null; ready = false; }
+    }
+
+    private static void release() {
+        if (framebuffer == null) return;
+        framebuffer.destroyBuffers(); framebuffer = null; destructions++;
+        if (TabProfile.ENABLED) LOGGER.info("[Tabbuso lifecycle] framebuffer destroyed allocations={} destructions={}", allocations, destructions);
+    }
+
+    public static void close() {
+        ready = capturing = false; owner = null; release();
+        if (TabProfile.ENABLED) LOGGER.info("[Tabbuso lifecycle] main renderer closed allocations={} destructions={}", allocations, destructions);
+    }
+
+    public static void report() {
+        if (!ENABLED || !TabProfile.ENABLED) return;
+        long total = hits + misses;
+        LOGGER.info("[Tabbuso texture] enabled={} ready={} hits={} misses={} hit_percent={} builds={} build_avg_us={} build_max_us={} attachment_bytes={} animated_skips={} transform_skips={}", !failed, ready, hits, misses, total == 0 ? 0 : hits * 100 / total, builds, builds == 0 ? 0 : buildNanos / builds / 1000, maxBuildNanos / 1000, framebuffer == null ? 0 : (long)width * height * 8, animatedSkips, transformSkips);
+        if (bounds != null && framebuffer != null) LOGGER.info("[Tabbuso crop] cropped={} x={} y={} width={} height={} attachment_bytes={} full_window_bytes={}", bounds.cropped(), bounds.x(), bounds.y(), width, height, bounds.attachmentBytes(), (long)windowWidth * windowHeight * 8);
+        hits = misses = builds = buildNanos = maxBuildNanos = animatedSkips = transformSkips = 0;
+    }
+}

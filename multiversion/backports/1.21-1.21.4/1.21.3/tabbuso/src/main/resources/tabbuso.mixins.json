@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "au.magg.tabbuso.mixin.v1_21_3",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PlayerListProfileMixin",
+    "TabFontManagerMixin",
+    "TabClientCommandMixin",
+    "TabChatMenuMixin",
+    "IntermediaryTitleProbeMixin",
+    "TabImmediateTargetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
