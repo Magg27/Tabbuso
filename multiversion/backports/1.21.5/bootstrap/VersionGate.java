@@ -1,0 +1,14 @@
+package au.magg.tabbuso.bootstrap;
+import net.fabricmc.loader.api.FabricLoader;
+public final class VersionGate {
+    private static final String VERSION = FabricLoader.getInstance().getModContainer("minecraft").get().getMetadata().getVersion().getFriendlyString();
+    private VersionGate() {}
+    public static String version() { return VERSION; }
+    public static boolean baseline() { return "1.21.11".equals(VERSION); }
+    public static boolean nativeNames() { return VERSION.startsWith("26."); }
+    public static boolean nativeRenderer() { return nativeNames() && java.util.Arrays.asList("26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4").contains(VERSION); }
+    public static boolean backportRenderer() { return java.util.Arrays.asList("1.21.5", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10").contains(VERSION); }
+    public static boolean isolatedRenderer() { return nativeRenderer() || backportRenderer(); }
+    public static String namespace() { return "v" + VERSION.replace('.', '_'); }
+    public static String implementation() { return baseline() || isolatedRenderer() ? "renderer-" + VERSION : "bootstrap-only"; }
+}

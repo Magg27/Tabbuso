@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "tablistbenchmark",
+  "version": "${version}",
+  "name": "Tab List Benchmark",
+  "description": "Standalone singleplayer tab-list benchmark and Tabbuso settings regression suite.",
+  "authors": [
+    "Magg27"
+  ],
+  "environment": "client",
+  "license": "GPL-3.0-only",
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "=1.21.6",
+    "java": ">=21"
+  },
+  "mixins": [
+    "tablistbenchmark.mixins.json"
+  ],
+  "entrypoints": {
+    "preLaunch": [
+      "au.magg.tabbench.AutoActivation"
+    ]
+  }
+}

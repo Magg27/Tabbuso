@@ -4,3 +4,10 @@ run/
 .idea/
 *.iml
 native/target/
+/multiversion/**/build/
+/multiversion/**/.gradle/
+/multiversion/**/__pycache__/
+/multiversion/**/*.jar
+/multiversion/**/*.log
+/multiversion/**/*.tar.gz
+/multiversion/**/reports/
