@@ -37,6 +37,8 @@ public final class TabRenderer {
     private static final boolean CONTENT_CACHE = Boolean.parseBoolean(System.getProperty("tabbuso.contentCache", "true"));
     private final TabVisualState visualState = new TabVisualState();
     private long changedRefreshes, unchangedRefreshes;
+    private VisualFrame previousPlanFrame;
+    private long plannedFull, plannedPartial, plannedUnchanged, plannedDirty, plannedTotal, plannedRanges;
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Tabbuso");
     private static final long REFRESH = 250_000_000L;
@@ -105,6 +107,7 @@ public final class TabRenderer {
     public void invalidate() {
         TabTextureCache.invalidate(this);
         visualState.clear();
+        previousPlanFrame = null;
         benchmark.interrupt();
         nextRefresh = 0;
         decorationClock.reset();
@@ -160,7 +163,9 @@ public final class TabRenderer {
                 decorationUpdates++;
                 if (!previous.equals(gridGeometry())) {
                     decorationGeometryChanges++;
-                    if (visualState.changed(visualFrame(), false)) textureGeneration++;
+                    var frame = visualFrame();
+                    measureDirty(frame, false);
+                    if (visualState.changed(frame, false)) textureGeneration++;
                 }
             }
             return true;
@@ -228,7 +233,9 @@ public final class TabRenderer {
         }
         boolean force = !CONTENT_CACHE || animatedText || betterPing.active() || benchmark.isEnabled();
         if (force) visualState.clear();
-        boolean changed = force || visualState.changed(visualFrame(), false);
+        var frame = !force || TabProfile.ENABLED ? visualFrame() : null;
+        measureDirty(frame, force || contextChanged);
+        boolean changed = force || visualState.changed(frame, false);
         if (changed) { textureGeneration++; changedRefreshes++; }
         else unchangedRefreshes++;
         long end = System.nanoTime();
@@ -239,11 +246,26 @@ public final class TabRenderer {
             TabTextureCache.report();
             LOGGER.info("[Tabbuso dirtycache] enabled={} changed={} unchanged={} forced={}", CONTENT_CACHE, changedRefreshes, unchangedRefreshes, force);
             LOGGER.info("[Tabbuso decorations] updates={} geometry_changes={} header_lines={} footer_lines={} max_sample_hz=5", decorationUpdates, decorationGeometryChanges, headerLines.size(), footerLines.size());
+            LOGGER.info("[Tabbuso dirtyplan] full={} partial={} unchanged={} dirty_slots={} compared_slots={} ranges={}", plannedFull, plannedPartial, plannedUnchanged, plannedDirty, plannedTotal, plannedRanges);
+            plannedFull = plannedPartial = plannedUnchanged = plannedDirty = plannedTotal = plannedRanges = 0;
             decorationUpdates = decorationGeometryChanges = 0;
             changedRefreshes = unchangedRefreshes = 0;
             nextLog = end + 5_000_000_000L;
         }
         return true;
+    }
+
+    private void measureDirty(VisualFrame frame, boolean force) {
+        if (!TabProfile.ENABLED || frame == null) return;
+        var previous = previousPlanFrame;
+        var plan = TabDirtyPlan.compare(previous == null ? null : previous.geometry(), previous == null ? List.of() : previous.players(), frame.geometry(), frame.players(), frame.geometry().rows(), force || previous == null);
+        previousPlanFrame = frame;
+        plannedDirty += plan.changed();
+        plannedTotal += plan.total();
+        plannedRanges += plan.ranges().size();
+        if (plan.full()) plannedFull++;
+        else if (plan.changed() == 0) plannedUnchanged++;
+        else plannedPartial++;
     }
 
     private static TabVisualState.Text visualText(FormattedCharSequence sequence) {
@@ -338,7 +360,9 @@ public final class TabRenderer {
             if (!benchmark.isEnabled() && mode == TabRenderBenchmark.Mode.FULL) {
                 drawBackdrop(context);
 
-                boolean cached = TabTextureCache.draw(client, context, this, textureGeneration, animatedText, this::drawGrid);
+                float left = originX + ((contentWidth - gridWidth) / 2) * scale;
+                float top = originY + gridY * scale;
+                boolean cached = !rows.isEmpty() && TabTextureCache.draw(client, context, this, textureGeneration, animatedText, left, top, left + gridWidth * scale, top + layout.rows() * ROW_HEIGHT * scale, scale, !betterPing.active(), this::drawGrid);
 
                 if (!cached) {
 

@@ -26,6 +26,7 @@ public final class TabTextureCache {
     private static final boolean FLIP_Y = Boolean.parseBoolean(System.getProperty("tabbuso.textureFlipY", Boolean.toString(!FabricLoader.getInstance().isModLoaded("vulkanmod"))));
     private static final float TOP_V = FLIP_Y ? 1f : 0f;
     private static final float BOTTOM_V = FLIP_Y ? 0f : 1f;
+    private static final boolean CROP = Boolean.parseBoolean(System.getProperty("tabbuso.cropCache", "true"));
     private static final boolean CACHE_ANIMATED = Boolean.getBoolean("tabbuso.textureCacheAnimated");
     private static final boolean SINGLE_PASS = Boolean.parseBoolean(System.getProperty("tabbuso.singlePass", "true"));
     private static long refreshReuses;
@@ -37,13 +38,15 @@ public final class TabTextureCache {
     private static long generation, pendingGeneration;
     private static int width, height, pendingWidth, pendingHeight, guiWidth, guiHeight, pendingGuiWidth, pendingGuiHeight;
     private static boolean pending, ready, failed, redirected;
+    private static TabCacheBounds bounds, pendingBounds;
+    private static int windowWidth, windowHeight, pendingWindowWidth, pendingWindowHeight, pendingScale;
     private static long allocations, destructions;
     private static long hits, misses, builds, buildNanos, maxBuildNanos, animatedSkips, transformSkips;
 
     private TabTextureCache() {}
 
     public static boolean draw(Minecraft client, GuiGraphics context, Object currentOwner, long currentGeneration,
-                               boolean animated, Consumer<GuiGraphics> draw) {
+                               boolean animated, float left, float top, float right, float bottom, float scale, boolean cropEligible, Consumer<GuiGraphics> draw) {
         if (!ENABLED || failed) return false;
         if (animated && !CACHE_ANIMATED) {
             if (TabProfile.ENABLED) animatedSkips++;
@@ -60,32 +63,36 @@ public final class TabTextureCache {
         int gh = context.guiHeight();
         if (w <= 0 || h <= 0 || gw <= 0 || gh <= 0 || (long) w * h > MAX_PIXELS) return false;
         try {
-            boolean compatible = ready && owner == currentOwner && width == w && height == h && guiWidth == gw && guiHeight == gh;
-            if (compatible && generation == currentGeneration) {
-                ((TabTextureDrawAccessor) (Object) context).tabbuso$drawTexture(
-                    RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, framebuffer.getColorTextureView(),
-                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), 0, 0, gw, gh, 0f, 1f, TOP_V, BOTTOM_V, 0xffffffff);
+            boolean sameWindow = ready && owner == currentOwner && windowWidth == w && windowHeight == h && guiWidth == gw && guiHeight == gh;
+            if (sameWindow && generation == currentGeneration) {
+                present(context, bounds);
                 if (TabProfile.ENABLED) hits++;
                 return true;
             }
+            int guiScale = client.getWindow().getGuiScale();
+            var desired = TabCacheBounds.choose(w, h, gw, gh, guiScale, left, top, right, bottom, scale, CROP && cropEligible);
+            boolean compatible = sameWindow && desired.equals(bounds);
             if (!pending) {
                 if (state == null) state = new GuiRenderState();
                 state.reset();
                 var capture = new GuiGraphics(client, state, 0, 0);
+                if (desired.cropped()) capture.pose().translate(-desired.x(), -desired.y());
                 draw.accept(capture);
                 pendingOwner = currentOwner;
                 pendingGeneration = currentGeneration;
-                pendingWidth = w;
-                pendingHeight = h;
+                pendingBounds = desired;
+                pendingScale = guiScale;
+                pendingWindowWidth = w;
+                pendingWindowHeight = h;
+                pendingWidth = desired.pixelWidth();
+                pendingHeight = desired.pixelHeight();
                 pendingGuiWidth = gw;
                 pendingGuiHeight = gh;
                 pending = true;
                 if (TabProfile.ENABLED) misses++;
             }
-            if (SINGLE_PASS && compatible && pending && pendingOwner == currentOwner && pendingGeneration == currentGeneration && pendingWidth == w && pendingHeight == h && pendingGuiWidth == gw && pendingGuiHeight == gh) {
-                ((TabTextureDrawAccessor) (Object) context).tabbuso$drawTexture(
-                    RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, framebuffer.getColorTextureView(),
-                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), 0, 0, gw, gh, 0f, 1f, TOP_V, BOTTOM_V, 0xffffffff);
+            if (SINGLE_PASS && compatible && pending && pendingOwner == currentOwner && pendingGeneration == currentGeneration && desired.equals(pendingBounds) && pendingWindowWidth == w && pendingWindowHeight == h && pendingGuiWidth == gw && pendingGuiHeight == gh) {
+                present(context, bounds);
                 if (TabProfile.ENABLED) refreshReuses++;
                 return true;
             }
@@ -93,6 +100,24 @@ public final class TabTextureCache {
             fail(error);
         }
         return false;
+    }
+
+    private static void present(GuiGraphics context, TabCacheBounds region) {
+        ((TabTextureDrawAccessor) (Object) context).tabbuso$drawTexture(
+            RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, framebuffer.getColorTextureView(),
+            RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), region.x(), region.y(), region.x() + region.guiWidth(), region.y() + region.guiHeight(), 0f, 1f, TOP_V, BOTTOM_V, 0xffffffff);
+    }
+
+    public static float projectionWidth(GuiRenderer caller, float original) {
+        return caller == renderer && pending && pendingBounds.cropped() ? (float)pendingWidth / pendingScale : original;
+    }
+
+    public static float projectionHeight(GuiRenderer caller, float original) {
+        return caller == renderer && pending && pendingBounds.cropped() ? (float)pendingHeight / pendingScale : original;
+    }
+
+    public static int scissorHeight(GuiRenderer caller, int original) {
+        return caller == renderer && pending && pendingBounds.cropped() ? pendingHeight : original;
     }
 
     public static void renderPending(GuiRenderer main, GpuBufferSlice fog, MultiBufferSource.BufferSource consumers,
@@ -126,6 +151,9 @@ public final class TabTextureCache {
             if (!redirected) throw new IllegalStateException("Offscreen framebuffer was not selected");
             owner = pendingOwner;
             generation = pendingGeneration;
+            bounds = pendingBounds;
+            windowWidth = pendingWindowWidth;
+            windowHeight = pendingWindowHeight;
             guiWidth = pendingGuiWidth;
             guiHeight = pendingGuiHeight;
             ready = true;
@@ -141,6 +169,7 @@ public final class TabTextureCache {
             if (saved) RenderSystem.restoreProjectionMatrix();
             pending = false;
             pendingOwner = null;
+            pendingBounds = null;
             if (state != null) state.reset();
         }
     }
@@ -154,6 +183,7 @@ public final class TabTextureCache {
         if (pendingOwner == currentOwner) {
             pending = false;
             pendingOwner = null;
+            pendingBounds = null;
             if (state != null) state.reset();
         }
     }
@@ -200,6 +230,7 @@ public final class TabTextureCache {
             !failed, ready, hits, misses, total == 0 ? 0 : hits * 100 / total, builds,
             builds == 0 ? 0 : buildNanos / builds / 1000, maxBuildNanos / 1000,
             framebuffer == null ? 0 : (long) width * height * 8, animatedSkips, transformSkips);
+        if (bounds != null && framebuffer != null) LOGGER.info("[Tabbuso crop] cropped={} x={} y={} width={} height={} attachment_bytes={} full_window_bytes={}", bounds.cropped(), bounds.x(), bounds.y(), width, height, bounds.attachmentBytes(), (long)windowWidth * windowHeight * 8);
         LOGGER.info("[Tabbuso singlepass] enabled={} reused_on_refresh={} texture_presentations={}", SINGLE_PASS, refreshReuses, hits + refreshReuses);
         refreshReuses = 0;
         hits = misses = builds = buildNanos = maxBuildNanos = animatedSkips = transformSkips = 0;

@@ -3,8 +3,10 @@ package au.magg.tabbuso.mixin;
 import au.magg.tabbuso.TabTextureCache;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.GuiRenderer;
+import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -30,6 +32,17 @@ public abstract class TabGuiRendererMixin {
     @Redirect(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getMainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"), require = 1)
     private RenderTarget tabbuso$selectFramebuffer(Minecraft client) {
         return TabTextureCache.target((GuiRenderer) (Object) this, client);
+    }
+
+    @Redirect(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/CachedOrthoProjectionMatrixBuffer;getBuffer(FF)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"), require = 1)
+    private GpuBufferSlice tabbuso$projection(CachedOrthoProjectionMatrixBuffer buffer, float width, float height) {
+        var caller = (GuiRenderer) (Object) this;
+        return buffer.getBuffer(TabTextureCache.projectionWidth(caller, width), TabTextureCache.projectionHeight(caller, height));
+    }
+
+    @Redirect(method = "enableScissor", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;getHeight()I"), require = 1)
+    private int tabbuso$scissorHeight(Window window) {
+        return TabTextureCache.scissorHeight((GuiRenderer) (Object) this, window.getHeight());
     }
 
     @Inject(method = "close", at = @At("HEAD"))
