@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "tabbuso",
+  "version": "${version}",
+  "name": "Tabbuso",
+  "description": "Tabbuso is a highly customisable Fabric mod for Minecraft, designed to improve the functionality and performance of the player list.",
+  "authors": [
+    {
+      "name": "Magg27",
+      "contact": {
+        "homepage": "https://github.com/Magg27"
+      }
+    }
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "au.magg.tabbuso.v1_14_2.TabbusoClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "=1.14.2",
+    "java": ">=8"
+  },
+  "mixins": [
+    "tabbuso.mixins.json"
+  ],
+  "contact": {
+    "homepage": "https://github.com/Magg27/Tabbuso",
+    "sources": "https://github.com/Magg27/Tabbuso",
+    "issues": "https://github.com/Magg27/Tabbuso/issues"
+  },
+  "license": "GPL-3.0-only",
+  "custom": {
+    "modmenu": {
+      "links": {
+        "tabbuso.link.project": "https://github.com/Magg27/Tabbuso",
+        "tabbuso.link.author": "https://github.com/Magg27",
+        "tabbuso.link.issues": "https://github.com/Magg27/Tabbuso/issues",
+        "tabbuso.link.license": "https://www.gnu.org/licenses/gpl-3.0.html"
+      }
+    }
+  }
+}

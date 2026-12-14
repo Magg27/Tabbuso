@@ -1,0 +1,82 @@
+{
+  "1.14": {
+    "tabbuso": "1.3.0-test.30",
+    "benchmark": "2.1.0-test.22",
+    "java": 8
+  },
+  "1.14.1": {
+    "tabbuso": "1.3.0-test.30",
+    "benchmark": "2.1.0-test.22",
+    "java": 8
+  },
+  "1.14.2": {
+    "tabbuso": "1.3.0-test.30",
+    "benchmark": "2.1.0-test.22",
+    "java": 8
+  },
+  "1.14.3": {
+    "tabbuso": "1.3.0-test.30",
+    "benchmark": "2.1.0-test.22",
+    "java": 8
+  },
+  "1.14.4": {
+    "tabbuso": "1.3.0-test.28",
+    "benchmark": "2.1.0-test.22",
+    "java": 8
+  },
+  "1.15": {
+    "tabbuso": "1.3.0-test.27",
+    "benchmark": "2.1.0-test.20",
+    "java": 8
+  },
+  "1.15.1": {
+    "tabbuso": "1.3.0-test.27",
+    "benchmark": "2.1.0-test.20",
+    "java": 8
+  },
+  "1.15.2": {
+    "tabbuso": "1.3.0-test.27",
+    "benchmark": "2.1.0-test.20",
+    "java": 8
+  },
+  "1.16": {
+    "tabbuso": "1.3.0-test.25",
+    "benchmark": "2.1.0-test.19",
+    "java": 8
+  },
+  "1.16.1": {
+    "tabbuso": "1.3.0-test.25",
+    "benchmark": "2.1.0-test.19",
+    "java": 8
+  },
+  "1.16.2": {
+    "tabbuso": "1.3.0-test.23",
+    "benchmark": "2.1.0-test.17",
+    "java": 8
+  },
+  "1.16.3": {
+    "tabbuso": "1.3.0-test.23",
+    "benchmark": "2.1.0-test.17",
+    "java": 8
+  },
+  "1.16.4": {
+    "tabbuso": "1.3.0-test.22",
+    "benchmark": "2.1.0-test.17",
+    "java": 8
+  },
+  "1.16.5": {
+    "tabbuso": "1.3.0-test.22",
+    "benchmark": "2.1.0-test.17",
+    "java": 8
+  },
+  "1.17": {
+    "tabbuso": "1.3.0-test.21",
+    "benchmark": "2.1.0-test.15",
+    "java": 16
+  },
+  "1.17.1": {
+    "tabbuso": "1.3.0-test.21",
+    "benchmark": "2.1.0-test.15",
+    "java": 16
+  }
+}
