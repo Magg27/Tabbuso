@@ -24,11 +24,11 @@ public final class TabSettingsSmokeTest {
             check(store.current(2_000_000_000L).equals(s));
             Files.writeString(path, "tabGuiScale=1\nlayoutMode=ADAPTIVE\nadaptiveDivisor=5\n");
             s = store.current(3_000_000_000L);
-            check(s.playerCount(227) == 227 && s.rowLimit(227, 227) == 45);
+            check(s.playerCount(227) == 227 && s.layoutMode() == TabSettings.Mode.ADAPTIVE);
             check(Math.abs(s.factor(4) - 0.25f) < 0.00001f);
-            Files.writeString(path, "maxCount=1000\nlayoutMode=ADAPTIVE\nadaptiveDivisor=5\n");
+            Files.writeString(path, "maxCount=1000\nlayoutMode=ADAPTIVE\nadaptiveDivisor=invalid\n");
             s = store.current(4_000_000_000L);
-            check(s.playerCount(227) == 227 && s.rowLimit(227, 227) == 200);
+            check(s.playerCount(227) == 227 && s.layoutMode() == TabSettings.Mode.ADAPTIVE);
             check(s.factor(3) == 1f);
             check(TabSettings.DEFAULT.playerCount(100000) == 65536);
             check(TabSettings.DEFAULT.rowLimit(227, 227) == 40);

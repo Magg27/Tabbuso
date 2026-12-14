@@ -19,6 +19,7 @@ public final class TabConfigFileSmokeTest {
             TabConfigFile.save(file, p);
             if (!store.current(1_000_000_000L).equals(expected)) throw new AssertionError("round trip");
             var bytes = Files.readString(file);
+            if (bytes.contains("adaptiveDivisor")) throw new AssertionError("obsolete divisor saved");
             p.setProperty("maxCount", "-1");
             try {
                 TabConfigFile.save(file, p);

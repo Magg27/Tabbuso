@@ -23,7 +23,8 @@ public final class TabConfigScreen extends Screen {
     private float viewX, viewY, zoom, bx, by, bw, bh;
     private boolean dragging, previewFailed;
     private double grabX, grabY;
-    private Button modeButton;
+    private final AdaptiveLayout sampleAdaptive = new AdaptiveLayout();
+    private int sampleTextWidth = -1;
     private record Label(String text,int x,int y) {}
     private final java.util.ArrayList<Label> labels=new java.util.ArrayList<>();
 
@@ -34,7 +35,7 @@ public final class TabConfigScreen extends Screen {
         draft = TabConfigFile.values(valid);
     }
 
-    private void slider(String key, String label, int x, int y, int w, int h, int min, int max, boolean scale, String mode) {
+    private void slider(String key, String label, int x, int y, int w, int h, int min, int max, boolean scale) {
         double initial = Double.parseDouble(draft.getProperty(key)) * (scale ? 10 : 1);
         addRenderableWidget(new AbstractSliderButton(x, y, w, h, Component.empty(), (initial - min) / (max - min)) {
             private int amount() { return (int)Math.round(min + value * (max - min)); }
@@ -44,10 +45,6 @@ public final class TabConfigScreen extends Screen {
             }
             @Override protected void applyValue() {
                 draft.setProperty(key, scale ? Float.toString(amount() / 10f) : Integer.toString(amount()));
-                if (mode != null) {
-                    draft.setProperty("layoutMode", mode);
-                    if (modeButton != null) modeButton.setMessage(Component.literal("Layout: " + mode));
-                }
                 error = "";
             }
             { updateMessage(); }
@@ -76,23 +73,27 @@ public final class TabConfigScreen extends Screen {
         int x = 8, w = left - 12;
         int step = Math.max(10, Math.min(24, (height - 54) / 10));
         int h = Math.max(9, step - 2), y = 24;
-        modeButton = button("Layout: " + draft.getProperty("layoutMode"), x, y, w, h, b -> {
+        var mode = TabSettings.Mode.valueOf(draft.getProperty("layoutMode"));
+        button("Layout: " + mode, x, y, w, h, b -> {
             var modes = TabSettings.Mode.values();
-            var next = modes[(TabSettings.Mode.valueOf(draft.getProperty("layoutMode")).ordinal() + 1) % modes.length];
-            draft.setProperty("layoutMode", next.name()); b.setMessage(Component.literal("Layout: " + next));
+            var next = modes[(mode.ordinal() + 1) % modes.length];
+            draft.setProperty("layoutMode", next.name());
+            sampleAdaptive.reset();
+            rebuildWidgets();
         });
-        slider("tabGuiScale", "GUI scale", x, y+step, w,h,0,80,true,null);
-        slider("maxRows", "Rows", x,y+step*2,w,h,1,Math.max(100,Integer.parseInt(draft.getProperty("maxRows"))),false,"ROWS");
-        slider("columns", "Columns", x,y+step*3,w,h,1,Math.max(20,Integer.parseInt(draft.getProperty("columns"))),false,"COLUMNS");
-        slider("adaptiveDivisor", "Adaptive divisor", x,y+step*4,w,h,1,100,false,"ADAPTIVE");
-        field("maxCount", "Max players (0 = all)", x,y+step*5,w,h,5);
-        field("customHeader", "(blank = server)", x,y+step*6,w,h,32767);
-        field("customFooter", "(blank = server)", x,y+step*7,w,h,32767);
-        button("Auto fit: " + draft.getProperty("autoFit"), x,y+step*8,w,h,b -> {
+        int slot = 1;
+        slider("tabGuiScale", mode == TabSettings.Mode.ADAPTIVE ? "Preferred scale" : "GUI scale", x,y+step*slot++,w,h,0,80,true);
+        if (mode == TabSettings.Mode.ROWS) slider("maxRows", "Rows", x,y+step*slot++,w,h,1,Math.max(100,Integer.parseInt(draft.getProperty("maxRows"))),false);
+        if (mode == TabSettings.Mode.COLUMNS) slider("columns", "Columns", x,y+step*slot++,w,h,1,Math.max(20,Integer.parseInt(draft.getProperty("columns"))),false);
+        if (mode == TabSettings.Mode.ADAPTIVE) labels.add(new Label("Automatic layout & fit",x,y+step*slot+++(h-9)/2));
+        field("maxCount", "Max players (0 = all)", x,y+step*slot++,w,h,5);
+        field("customHeader", "(blank = server)", x,y+step*slot++,w,h,32767);
+        field("customFooter", "(blank = server)", x,y+step*slot++,w,h,32767);
+        if (mode != TabSettings.Mode.ADAPTIVE) button("Auto fit: " + draft.getProperty("autoFit"), x,y+step*slot++,w,h,b -> {
             String next = Boolean.toString(!Boolean.parseBoolean(draft.getProperty("autoFit")));
             draft.setProperty("autoFit",next); b.setMessage(Component.literal("Auto fit: " + next));
         });
-        button("Reset position",x,y+step*9,w,h,b -> {
+        button("Reset position",x,y+step*slot,w,h,b -> {
             draft.setProperty("positionX","-1"); draft.setProperty("positionY","-1");
             draft.setProperty("horizontal","CENTER"); draft.setProperty("vertical","TOP");
         });
@@ -144,10 +145,19 @@ public final class TabConfigScreen extends Screen {
     }
 
     private void sample(GuiGraphics g, TabSettings s) {
-        int count=s.playerCount(80), limit=s.rowLimit(80,count), cols=Math.max(1,(count+limit-1)/limit), rows=(count+cols-1)/cols;
-        int cell=82, cw=cols*(cell+5)-3, ch=rows*9+24;
+        int count=s.playerCount(80), cell=82, cols, rows, cw, ch;
         float scale=s.factor(Minecraft.getInstance().getWindow().getGuiScale());
-        if (s.autoFit()) scale=Math.min(scale,Math.min((width-4f)/cw,(height-8f)/ch));
+        if (s.layoutMode() == TabSettings.Mode.ADAPTIVE && width > 4 && height > 8) {
+            int textWidth=Math.max(font.width("Sample player list"),font.width("Offline preview"));
+            var fitted=sampleAdaptive.select(new AdaptiveLayout.Input(count,cell,width,height,scale), wrap -> new AdaptiveLayout.Text(textWidth,1,1), sampleTextWidth != textWidth, System.nanoTime());
+            sampleTextWidth=textWidth;
+            cols=fitted.columns(); rows=fitted.rows(); cw=fitted.width(); ch=fitted.height(); scale=fitted.scale();
+        } else {
+            int limit=s.layoutMode()==TabSettings.Mode.ADAPTIVE ? Math.max(1,count) : s.rowLimit(80,count);
+            cols=Math.max(1,(count+limit-1)/limit); rows=(count+cols-1)/cols;
+            cw=cols*(cell+5)-3; ch=rows*9+24;
+            if (s.autoFit()) scale=Math.min(scale,Math.min((width-4f)/cw,(height-8f)/ch));
+        }
         float x=s.originX(width,cw*scale), y=s.originY(height,ch*scale);
         bx=viewX+x*zoom; by=viewY+y*zoom; bw=cw*scale*zoom; bh=ch*scale*zoom;
         var m=g.pose(); m.pushMatrix();
@@ -156,7 +166,7 @@ public final class TabConfigScreen extends Screen {
             g.fill(0,0,cw,ch,0x90000000);
             g.drawCenteredString(font,"Sample player list",cw/2,2,0xff55ffff);
             for(int i=0;i<count;i++) {
-                int cx=1+(i/rows)*(cell+5), cy=13+(i%rows)*9;
+                int cx=(cw-(cols*(cell+5)-5))/2+(i/rows)*(cell+5), cy=(s.layoutMode()==TabSettings.Mode.ADAPTIVE ? 10 : 13)+(i%rows)*9;
                 g.fill(cx,cy,cx+cell,cy+8,0x20ffffff);
                 g.drawString(font,"Player_"+(i+1),cx+2,cy,0xffffffff,false);
                 g.drawString(font,"|||",cx+65,cy,0xff55ff55,false);

@@ -17,7 +17,6 @@ public final class TabConfigFile {
         p.setProperty("layoutMode", s.layoutMode().name());
         p.setProperty("maxRows", Integer.toString(s.maxRows()));
         p.setProperty("columns", Integer.toString(s.columns()));
-        p.setProperty("adaptiveDivisor", Integer.toString(s.adaptiveDivisor()));
         p.setProperty("customHeader", s.customHeader());
         p.setProperty("customFooter", s.customFooter());
         p.setProperty("autoFit", Boolean.toString(s.autoFit()));

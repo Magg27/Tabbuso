@@ -9,7 +9,8 @@ Tabbuso uses efficient player list processing and GPU texture caching to minimis
 - High-performance player list rendering.
 - Independent GUI scaling for the tab list.
 - Configurable player limits, rows and columns.
-- Fixed and adaptive layout modes.
+- Fixed row and column layouts, plus automatic adaptive layout that maximises the fitting scale up to your preferred GUI scale.
+- Content-aware player-grid texture caching, with independent header and footer updates.
 - Draggable tab positioning.
 - Customisable headers and footers.
 - Interactive configuration screen with a live preview.
