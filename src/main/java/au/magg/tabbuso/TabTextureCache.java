@@ -33,7 +33,7 @@ public final class TabTextureCache {
     private static final boolean COLD_SINGLE_PASS = Boolean.getBoolean("tabbuso.coldSinglePass");
     private static boolean pendingOpening;
     private static long refreshReuses, openingReuses, coldReuses;
-    private static final long MAX_PIXELS = 3840L * 2160L;
+    private static long sizeSkips;
     private static GuiRenderState state;
     private static GuiRenderer renderer, mainRenderer;
     private static RenderTarget framebuffer;
@@ -64,7 +64,7 @@ public final class TabTextureCache {
         int h = client.getWindow().getHeight();
         int gw = context.guiWidth();
         int gh = context.guiHeight();
-        if (w <= 0 || h <= 0 || gw <= 0 || gh <= 0 || (long) w * h > MAX_PIXELS) return false;
+        if (w <= 0 || h <= 0 || gw <= 0 || gh <= 0) return false;
         try {
             boolean sameWindow = ready && owner == currentOwner && windowWidth == w && windowHeight == h && guiWidth == gw && guiHeight == gh;
             if (sameWindow && generation == currentGeneration) {
@@ -74,6 +74,11 @@ public final class TabTextureCache {
             }
             int guiScale = client.getWindow().getGuiScale();
             var desired = TabCacheBounds.choose(w, h, gw, gh, guiScale, left, top, right, bottom, scale, CROP && cropEligible);
+            int maxTextureSize = RenderSystem.getDevice().getMaxTextureSize();
+            if (!desired.fitsTextureLimit(maxTextureSize)) {
+                if (TabProfile.ENABLED && sizeSkips++ == 0) LOGGER.info("[Tabbuso cache limit] rejected window={}x{} target={}x{} device_max={} max_pixels={}", w, h, desired.pixelWidth(), desired.pixelHeight(), maxTextureSize, TabCacheBounds.MAX_CACHE_PIXELS);
+                return false;
+            }
             boolean compatible = sameWindow && desired.equals(bounds);
             if (!pending) {
                 if (state == null) state = new GuiRenderState();
@@ -255,6 +260,8 @@ public final class TabTextureCache {
         if (bounds != null && framebuffer != null) LOGGER.info("[Tabbuso crop] cropped={} x={} y={} width={} height={} attachment_bytes={} full_window_bytes={}", bounds.cropped(), bounds.x(), bounds.y(), width, height, bounds.attachmentBytes(), (long)windowWidth * windowHeight * 8);
         LOGGER.info("[Tabbuso singlepass] enabled={} reused_on_refresh={} texture_presentations={}", SINGLE_PASS, refreshReuses, hits + refreshReuses);
         LOGGER.info("[Tabbuso opening cache] existing_buffer_reuses={} cold_buffer_reuses={} cold_enabled={}", openingReuses, coldReuses, COLD_SINGLE_PASS);
+        if (sizeSkips != 0) LOGGER.info("[Tabbuso cache limit] size_skips={}", sizeSkips);
+        sizeSkips = 0;
         refreshReuses = openingReuses = coldReuses = 0;
         hits = misses = builds = buildNanos = maxBuildNanos = animatedSkips = transformSkips = 0;
     }

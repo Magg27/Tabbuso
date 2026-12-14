@@ -20,5 +20,9 @@ public record TabCacheBounds(int x, int y, int guiWidth, int guiHeight, int pixe
         return new TabCacheBounds(x, y, cw, ch, pw, ph, true);
     }
 
+    public static final long MAX_CACHE_PIXELS = 16_777_216L;
+    public boolean fitsTextureLimit(int maxTextureSize) {
+        return pixelWidth > 0 && pixelHeight > 0 && pixelWidth <= maxTextureSize && pixelHeight <= maxTextureSize && (long)pixelWidth * pixelHeight <= MAX_CACHE_PIXELS;
+    }
     public long attachmentBytes() { return (long)pixelWidth * pixelHeight * 8; }
 }
