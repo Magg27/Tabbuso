@@ -11,5 +11,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface TabTextureDrawAccessor {
     @Invoker("submitBlit")
     void tabbuso$drawTexture(RenderPipeline pipeline, GpuTextureView texture, GpuSampler sampler,
-                            int x1, int y1, int x2, int y2, float u1, float v1, float u2, float v2, int color);
+                            int x1, int y1, int x2, int y2, float u0, float u1, float v0, float v1, int color);
 }

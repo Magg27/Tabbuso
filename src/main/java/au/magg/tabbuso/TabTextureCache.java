@@ -8,6 +8,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import java.util.List;
 import java.util.function.Consumer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.render.GuiRenderer;
@@ -22,6 +23,9 @@ import org.slf4j.LoggerFactory;
 public final class TabTextureCache {
     private static final Logger LOGGER = LoggerFactory.getLogger("Tabbuso");
     private static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("tabbuso.textureCache", "true"));
+    private static final boolean FLIP_Y = Boolean.parseBoolean(System.getProperty("tabbuso.textureFlipY", Boolean.toString(!FabricLoader.getInstance().isModLoaded("vulkanmod"))));
+    private static final float TOP_V = FLIP_Y ? 1f : 0f;
+    private static final float BOTTOM_V = FLIP_Y ? 0f : 1f;
     private static final boolean CACHE_ANIMATED = Boolean.getBoolean("tabbuso.textureCacheAnimated");
     private static final boolean SINGLE_PASS = Boolean.parseBoolean(System.getProperty("tabbuso.singlePass", "true"));
     private static long refreshReuses;
@@ -60,7 +64,7 @@ public final class TabTextureCache {
             if (compatible && generation == currentGeneration) {
                 ((TabTextureDrawAccessor) (Object) context).tabbuso$drawTexture(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, framebuffer.getColorTextureView(),
-                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), 0, 0, gw, gh, 0f, 1f, 1f, 0f, 0xffffffff);
+                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), 0, 0, gw, gh, 0f, 1f, TOP_V, BOTTOM_V, 0xffffffff);
                 if (TabProfile.ENABLED) hits++;
                 return true;
             }
@@ -81,7 +85,7 @@ public final class TabTextureCache {
             if (SINGLE_PASS && compatible && pending && pendingOwner == currentOwner && pendingGeneration == currentGeneration && pendingWidth == w && pendingHeight == h && pendingGuiWidth == gw && pendingGuiHeight == gh) {
                 ((TabTextureDrawAccessor) (Object) context).tabbuso$drawTexture(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, framebuffer.getColorTextureView(),
-                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), 0, 0, gw, gh, 0f, 1f, 1f, 0f, 0xffffffff);
+                    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), 0, 0, gw, gh, 0f, 1f, TOP_V, BOTTOM_V, 0xffffffff);
                 if (TabProfile.ENABLED) refreshReuses++;
                 return true;
             }
