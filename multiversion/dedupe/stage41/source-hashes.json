@@ -1,0 +1,992 @@
+{
+  "TabSettings": [
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "cef3e87e6a63f5511eb9c39ba844d8c5b93111a26b42a2bc466780f1cb84f3e5"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.2/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "8dd13c2a1a4cf89088454ac54440fd5802f654d83dfa75d259a855ece74abbda"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.3/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "43b3880c170d35d59adbbb5964bd2a4a173bc8047237693f815136cac274b5a9"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.4/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "55fc03d7748359109f9d5063d44befb742b918dc3dae76f7416d5a3b642501bc"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "0bbb5e215d67142794cec7933585193bdf83526b8180d4a705864b693e299fb5"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "7f91cf6d683160078f5cf98bb1145da620b8908b609825c0b8310a6e5254bf7c"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.2/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "8b387c92fa886e0a2d5d1742ef075a648306d0f196bf361e0ec9e7c43e8bd21a"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "b442480d307c533c2a3d7e45f05e12032d22eeebdc466d56a41aac9069a7c556"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "4cf54521b588252ccd0c23108cba0bad184e66fd99c010628bff65c3ead67fc9"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.2/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "5fe6d6d604e5c9aad9e0d749b3cb716f814a4ce15787d74c23616e680ccb9876"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.3/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "45fe32243b61af0b1f9bb2b3bd60f2cdf7fe3648eb7d5a9dd4418d99f8f6f2ef"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.4/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "dd90deab123feb716801b345baa485affc61ae4f548561916ead338cdc840685"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.5/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "cd767c3bcf116dda8ef54d2f228c3c215ac372b12653d91af1dfe9db41b131d7"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "dab5ffcd2199a30a86487cd1f882d94b2dd9c0e3d671cf9ecc1168f1a6cee471"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "750b8004a5d3e41d66ed357e0726758277e9cc17660e77b67ae6402a8f6828b1"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "ddc5df68e8e1e6c18ed1b05b8676598fde79bbf8bfa9e4e0d1daa62ab1575478"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "40a9af58821c5b4b57170ca4a979b3968cd5325bfb6f6c197551450d759dd598"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.2/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "0297270ebfac39b789728c383909b7d4bfbb93109c0e3daf33b743093a982ee4"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "fa344209121c9566dd1468618172499bc0df235152818897f45e22e99f8130c3"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "8bfbc247df57c86043eb4808d297d6a7bb167ef7c6a556a062a28c9ba164d4bf"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.2/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "2cfbb148559f9c990ea26852474de96bab9a4b57db57826884c24ae8196af963"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.3/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "41bfa3c8feaa202d577be6eb2d2838a8530cda3a1aab0c3dba8c20c77aab41d3"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.4/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "549168ca8d50a38ddddfba8a6443fdffa1f16ecaa4a262ea83592966f9f9a72a"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "5bbb05bd1d3deb64837067325c660263794bb2d6a97d4d02525e8a38399ecb22"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "41cdaebf511174ca3aff4feeab345b8652b9935a17d6c14289792edfd845a26f"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.2/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "cfc6a5859eb7a09d0182722a02f64f3019abb19381cb2ade88a78c382c96a46b"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.3/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "b4e171b7dd31983b34d8bb19615084b8fa6c39aa3aba795e7eeb4c236eed3fa7"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.4/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d9d7be2dbafcd78464f2c12fc7b50ed131ecffb59326226a3adcfe2f0809eade"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.5/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "a6344e9d959a4b768989907d575fdd0b5769e4c785e70a74574bf13bda588f3c"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.6/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "0a9f72508d54ddd226fd4bf17cf23778528b24b6327e5716ccb0aa4a2080edef"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "9e1aecd8fbefd8d3824c8c95e922f842edb6b6dcdedb58991165a21dde580ade"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "e0026d5f352e4fd694e5879c8d81c77ffe870b0106f1991041f38f52a324c70b"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.2/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "308d8d52453e4c3aeb3b8eac713ee8655023f6761300a03935c72f855507db86"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.3/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "5f282d2772ec50ea9696bd620b8f6c7423198f0b01f73a549ade39a5815f4b09"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.4/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "453a8786dd4914c03bf7a9ce9f06a9a8a7bd4e46f6573aa7193ce9b4a14a2149"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "2e606d303b44509c33af925c0c10fc6a53a5a96b9afbf3e6e5ba373affdf8f2c"
+    },
+    {
+      "path": "multiversion/backports/1.21.10/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/backports/1.21.5/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/backports/1.21.6/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/backports/1.21.7/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/backports/1.21.8/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/backports/1.21.9/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/native/26.1.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/native/26.1.2/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/native/26.1/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/native/26.2/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/native/26.3/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "multiversion/native/26.4/tabbuso/src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    },
+    {
+      "path": "src/main/java/au/magg/tabbuso/TabSettings.java",
+      "sha256": "d321d46627e8ebdc8bfeb02e984e55ea4868f3c1b3aee3c0eca33e1c72cbc2d8"
+    }
+  ],
+  "AdaptiveLayout": [
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "a8b1eef79c25088ceab620f3162f5d2916a935548692e6a8a996198934c8151d"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.2/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "e4f204788ca234def151c2a6bea1f259e479a1d949921fa70136e64ea76fab79"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.3/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "472d9a5b85263f098a879d2cde90b6334a0598d744a4b707955936629f60b17d"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.4/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "74b18971b84144e2069ba3dc4fe8f3879ccd794260036ecaef92c7f2cae56daa"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "a816fe35a355d6d6b0f181b247d3522ccf738564235040bbf2a562a2a5ad4813"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "61227647a8aca0f9a6d6392baa07f372d9e90fe65fa93587bcda7ac8e03181f2"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.2/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "785c228b5d07536a9d4b70c0f369f57206fafafb88058dcba2eeedc9a96bf358"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "2ba4ca7b8fdd6825aac520e9163f0c7456509baf95b2b003eeeed91a94ffca76"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "f5c4f4b39fef1b4a5586fd6cff78b46776cf1caf53ecc153a03d4cfdb124b414"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.2/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "a5c9b4b0b92a25389a79f804fcc6114cb5dc043c47eedf0a38c579906e376dd0"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.3/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "08c1caefb1ddf8ccee87b170956deaf16c13dd320401e5dfcbb1e96747a951f6"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.4/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "e3f0e0328c03b557a77fc8fef491932523aad1675dcff5723bef7f912096c467"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.5/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "b27d1e12bf6c493508e3312584473e30cb29290b98a127a5841802aee8932b0a"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "6f7e3f472f0d6b631b017cfd04684d37da3882436c839291509cd6ecb2ad2c40"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "34c529c1ece1f12304676ba35a706b98e8da68ff71789905144e7d8954bd07f9"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "9040f6b8b69df1b6782ec73dc4b2db4291f2013c06db86ffc9d21598da2d56d2"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "cec9fc804364dbeda890289c3c23cbd6bae44965b490705ffc8531cbabbb8f9f"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.2/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "1199b121a5abcf3fe4f205a2822947ac78c50b25c547fcdc9c63a00436dde6c0"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "3c260f477243a947bc20c4dfee363b08519e8498e7f913f3dabc4a8c14bb0b6c"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "2071e21ec31ef1c852cda3ba3067433b3bc778f42adf8cd1a1cd25f59e575d63"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.2/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "56e37ac0758bfc9053e59e99055664ed9575ecd96fc9db3b23d5eecfce093c45"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.3/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "bae6c4f9bfb1547b34ad8cd8f10390acebf44bc3364058f4a275ee881a4bab08"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.4/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "31b6d2c309f560e5c97e3754b914598e0063db53ec630dcd87bad2dfd71aa256"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "7ca82aa124bcac1e881b9de059f57c71007506c3b170cfb7319a35ce01c43a04"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "89968d89631604d34c36e8754586b9cd97da967135e1dd60b386d9c4c7d748db"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.2/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "85868bd64166e2b6cc1842bab91fb904c98b607a9f138c7456ccaadef5ca08bc"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.3/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "6c59efb47ff01017258e6470d88a0068d07efe446f3db517ee27325474eac897"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.4/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "99a15076adb189e9705b89ac8dec09eeb5e37864bcfebdbdd6e115b8ff403837"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.5/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "7907b7151a64c4ad9a746afd452da9739228530b52a2415860a16a52ec6e4398"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.6/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "b7dd4c7327ab9541b82ef857114cffb3a8dc3fa66b044891850d042885fcdfe3"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "acfea968034f5e6f6f509267343aecb170fcffd9ca7b595f3a94790040205cda"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "9ca4f2da4d147dff6f415feefeb690b125830914a425d4a7a1e0130e55eda484"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.2/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "5e4a3fd0b0af3e6fdac3c045ef0c64e963af2e368d5f50d2d22947d8c1f72c08"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.3/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "97aff0ac038b06dc3c638c6f50723b10a686b6e5dcd9aea55f2668e4a9eb8b67"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.4/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "4fafaea1af08c824c17791750e155aca474f3d654a4afbda980c6304851912da"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "216e3224997ac19107ac55261d4e6dff8fe4187facec66b05a7b55f7ad875744"
+    },
+    {
+      "path": "multiversion/backports/1.21.10/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/backports/1.21.5/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/backports/1.21.6/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/backports/1.21.7/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/backports/1.21.8/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/backports/1.21.9/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/native/26.1.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/native/26.1.2/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/native/26.1/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/native/26.2/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/native/26.3/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "multiversion/native/26.4/tabbuso/src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    },
+    {
+      "path": "src/main/java/au/magg/tabbuso/AdaptiveLayout.java",
+      "sha256": "24443b7c9a253e35f1bfde18f37089dae6169fb542dc2c65c1a3e00dfdc2fcf2"
+    }
+  ],
+  "TabDirtyPlan": [
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "1f75975be343b8fff1f63e42f109fc4353191a3092f6673e77db7ed442e7cbdd"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.2/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "2f1bc86e7f385d15efb15154468b7c6f7bfe825939b763a996e18871ce81d6ed"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.3/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "88267b6b07bbfc88317af797113da6e0198b470c6fea3c742737ee510db6b028"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.4/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "2ea98658f936a85a397306e37397a792346a1852f1186e8a27a5ee0b6d78f251"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "1f7987db27fb7d9ab33727da580e583e94eb211e444cd072a6fc0766670670fb"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "bd44c49d4a6acfc751169983c7dc101196ac765fa82e759b852264d9e8b55bb1"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.2/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "9184ed4dfcf271fb0eea71db3e32cceb74e54c1cea0a9c00eefcbdc716255fd4"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "ce148cbb327355f8488387c7a14503b42c3e2e84da7ab7fdace3d13fa162bb26"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "fd1da285fc0f872fe1cd54914c87b13358013727c8043d33f93a30e90fd2014b"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.2/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "d528351c6cf6799a39b8165fd06daabca2b51932de3b856eae099f42baf57f5c"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.3/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "bea54878e508dd660555f83c645f5a4d8701b9de21e2bff70d389256ca56b3bb"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.4/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "44da1898dfeda711b14057e9fb3173131031c21e5a02a82f9b5529f32c4a18ba"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.5/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "339368d0d83ca15498321c762660af7a81ee9b329f329796ae5b514dfb3dbb9e"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "5cd237be7f8d912de977c4bab9ca81f5279fe95069fa34bc6d5d0bb88dcc819e"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "03c068b784b3a2e4c376964acf691f2545edcc7f22dc93cec519559eba87d24e"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "cec09f4834cf19ba8ce3b37dbaf8d44da43f74edd425f34109162e5543be70b6"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "2422b5079bf47e754f2844cb04e017b462ce338cc57894f2dce7e5c39127b964"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.2/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "ca23ed602df9378ad0e384264fb5eee806bbff9b0f77b71050a2b907a782c379"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "3407842fd4aa9f42d82e3235f0735085b9dcf21c0a5b3f852a0460e24c9b3c83"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "1822eb46ea36c9bf471f70032610778a156c2c169dfa31213c5ee629a62f51ad"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.2/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "0d87603a372b8a6ee59f883a47da2e0350f83c95b3d13795c9d0b01415a755f8"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.3/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "3d5557885b28228b1f49b7ba7b1647de9bd59ab8590dffbfcac68bf22d231cff"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.4/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "237311d8c158402f28d55d949786040f89081cee085e76a71b692c03415eb7a8"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "c25cf8534c4034b236a14e44757ff2b40126573154ebeeadd162475f4208a16c"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "a95dc2d3ba58137e9d41801f887febcf6514216aa27c1c942c4c559cb382b94f"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.2/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "46062a62176df461dde932fb02b4c45c6131ae7a7e45d9b19cf0ab2d43795e5b"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.3/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "387f77605c5e3a08da600f3dd50e1ffc0036ed306e251b67608ceb6b3f207c61"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.4/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "f80837a10ef56ab2547f7231e19254d38427c28dc5f55933c37e01162eec8b90"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.5/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "85ea38b3bfeb5715ac86c74bf00fea29899192e8940309571fe547202327820b"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.6/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "f43fed7937e93de29f1ee0eee6ad5dbe4566a662dfe244d3ce1e1e172a670fa7"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "e75853bd4cd3d5a81f81a7b361868b4cc4f74bac8cebd01461573887b36ec8f0"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "0d4dabcdc44f7441431b577b737933aedb26fc0c875c0742e2e9dbc9fae8c315"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.2/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "77add2518478ab1cbc3e7ee8e6c282ddabc661ff8c99c7ff1801ae2e87550a47"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.3/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "56de06c578d57bff8f38101c8dcd0c875bcaec7702c893035641f32034a9e168"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.4/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "6aa2fab3858c57d657bd629b2c3fde11c9cf050e89281446f3e9fdca0c5128ec"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "10c7054cee059e31d4b52a989a86ad51decdb3f4920aa9d332891a1886f552be"
+    },
+    {
+      "path": "multiversion/backports/1.21.10/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/backports/1.21.5/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/backports/1.21.6/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/backports/1.21.7/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/backports/1.21.8/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/backports/1.21.9/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/native/26.1.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/native/26.1.2/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/native/26.1/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/native/26.2/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/native/26.3/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "multiversion/native/26.4/tabbuso/src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    },
+    {
+      "path": "src/main/java/au/magg/tabbuso/TabDirtyPlan.java",
+      "sha256": "4a7160d0a17a7e55a76ead2a1be9e03ee1957bae817fa80e1a699d959e1c3281"
+    }
+  ],
+  "TabCacheBounds": [
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "e725109135ac758cba41a72fcae0d02538293894007a24841da7395111059111"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.2/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "239982137e2900955dca36fd93f046cbad63a292f3d16eefa3933fc65cdbb7b6"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.3/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "451255d938305a65d82b93e37e5ca822cc1c11657c694537628eecd67456c505"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.4/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "de7f5562d260130026b40094eeb756a2c1292c38d1fbd4d882a7e0741513afe0"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "fb8a824eed12f4de59f0048ec43aff9d6c1899f8848b62ef7355d21625436e1d"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "533ce614c00941f5d4ad2c75b46291825b6109b18b5f673d4078a01b79a55084"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.2/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "6257eb32a4a8fd960586b7abba4f568f163853b9d6f73d093d451dced3416bd2"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "236b738ed3cb707eb8a5d770e36e144426ebaf5e55efebbfb9ed14d7f0fe9a82"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "ee97deb2a501d069dd8a3abd962b93c511084c7673651f47197eabfce12d751f"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.2/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "34d29ec4cc5f1094cd28b5977ce9358d9afacf918616167884da058ae056ea93"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.3/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "164f0806e89578e73282f07c48a930c73843e103a6b8f3d832ced06aaf976600"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.4/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "146b4903d9f3c8c6f9f604a666bd76f9259d51dc444eaacc526f3d8154e46ca6"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.5/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "2a334b884596f13ff2898b8dc3f24668f9051c0e0b4fc85218c810c68776e300"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "31d7dedf39a775b584c2d950384e06c89b264e5cdd3e7711b94b5e05da897468"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "32f299db4469b401667fe3040f474f79aee4b85c8551532af2683bf1f669432c"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "8c71bcbd8ffe1b175a7454366eb48aef5d0a48388b0dd9d9747841c3e83d4bfc"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "1e223d2c219c8cae11ea9d64065681345db5fd0bc1186ceb9dc367a70d75d645"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.2/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "5496e2917827bf6aad26c37706dbd7fae13a8bd23ea1c1769b1b11b6f13618c3"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4b041ea73166f34e5cabe1d22dd3d2fea61739d35b6e230c4879cefaca009a12"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "efa53070b3b9739ae3348ddfa0caf5a639f09b8418a6c8906270e51d62e48ef0"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.2/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "0bdd9ac1f80ef64d395ca566856fd8a9ddab1158171ee5b86f72439ad4bbaf31"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.3/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "7b8dcfe68e74b48792ed6f48c205fd4ed82d836c64e620d4a52e67cc79bd7cc0"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.4/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "ef0a388946ae46cf5395cd3ff107268d0803d3fd9915ad6ddcf36ac7c937a08e"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "ba330b9ebc341f301c8b6ed1fbdbf582b5b88eb867a5cc6ac012bde350511fbe"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "e721ac16f83efe59147efafea513e20edf2cf9eca89a3896d632edbb3cce00a8"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.2/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "1912af223fa9a792e9cf66311f95869ce6029f2ed344c52c8a94e8f56f3a656c"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.3/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "9922ec4ee7a142ecd514999f02a28c2c0ed99cb3be4b970466c9c8dffd66de44"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.4/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "0f97d6cc47df7ef96f40042aff231bcc901672e9b5dd620e8b1b5c4b9ebf31ce"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.5/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "b5483111b76a628906193b3753bba36bee6f2e6a42c21528db1a5f0ed4ac3d1b"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.6/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "d71431a2d88943b5409a5deced03377128a6f7a3da0d3476fb27396b56fb98f2"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "132f7733bf92bfe8f84e1020552c49b448b028e60883dd2b315e399725c8167a"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "888a6808f7a087075ed5811623672ecf483cebc303dd0636bb09b6671c6382d7"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.2/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "cf1710a32f5abdc248c52d31fd75a691f088f840d9bf47e99fe1ecbef58bc510"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.3/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "7293db150177487dde2ee3d667a8465cca8cff5ce9ea0d2a717c1910d90c2550"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.4/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "bffeb12800bd1f387de4812a82424809ee06a68dc83b0c5f3ef7f76282e16e3f"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "8be08e034fc8adfc2b80ebb94231e0ddc1ed69aefcba2624f8d92c7ab96980c5"
+    },
+    {
+      "path": "multiversion/backports/1.21.10/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/backports/1.21.5/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/backports/1.21.6/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/backports/1.21.7/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/backports/1.21.8/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/backports/1.21.9/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/native/26.1.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/native/26.1.2/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/native/26.1/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/native/26.2/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/native/26.3/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "multiversion/native/26.4/tabbuso/src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    },
+    {
+      "path": "src/main/java/au/magg/tabbuso/TabCacheBounds.java",
+      "sha256": "4db984c3dff0120c3f08d206b193096001676256445a17ce5bf8892572268986"
+    }
+  ],
+  "TabConfigFile": [
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "9e869db6417b70c427824c9ffef75a73f4ce99280abb63c82a61024b3b1cdeb8"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.2/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "d289546d675d0903d7333f84637971397e5dadd39c965843f9ba77848f07d3d2"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.3/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "5dbfab915fff3a040a5a6e0763ac76d0d87ec3aae1ac435a724e6a26c995738c"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14.4/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "1fe9f299aacddcf24d8f6fd324ef07b7005174187083790eb00bf9f7e3ee2b0d"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.14/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "7bba18c428f5a8e1f718e8f22253cf577739fb92f09fad9a5e96243b2b8a10e7"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "32226c2ff7751edaff671792ecf4ec30d6720325a7a1be5488fcceb16da59f85"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15.2/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "938ae48478a98b718c76e0d9524b828173efa408a1fe570a96cf40f01f356ee6"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.15/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "b1cffb9e38fc1a9829378bd8551b6bccb76b64d9862ebacde7bcbba92ccaf9fb"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "ddfaf1706b94ec32975ac6191abddf641201c43dc5658c326d30ec497fd7a995"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.2/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "e8a67aeb4dd7d3622ea6e86aa0ec64c9b368ebaea40f08c49912cc4b05310844"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.3/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "c4ba45fac9343b4b40c469f3e42495d4ba4cfaf08234767ff6e1313e83b70b27"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.4/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "36a91c2d9c57d5bb0dedfa7fcfa5f818ea1665cf752bed93dff93794220cdb2f"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16.5/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "832bd809e0eb3a18671b04d9796005340ab83bef02ee5ccfe1e7846f5ad31076"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.16/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "9e391d7c36c7547391de54fe3e9a6dac1a34aa909ac03e1dd138738d1e03ce82"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "227e08c2c3ef71bda8fbb581b123ad7bceddefad4bb06781205604fa8acff663"
+    },
+    {
+      "path": "multiversion/backports/1.14-1.17.1/1.17/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "39009f49cfa0f288bbde828795970d9e7d14092398e7640107f799cbcc356dcc"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "108fb06eaf928aa804e6d83c38f3596da65da648288862148813069aa5ca14e6"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18.2/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "e6d51eea9ea5efa20c267fb40ebee818450bf4738326a6f46faa8e8429347bc8"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.18/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "27a3e327f0d88cd70649560b2dacad036a9fb59c77fb1391e408d569f591bcbf"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "5318bd2068dc06333e0ef08fc5f14b713da69990e87e5dbc4a022ce938983e0e"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.2/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "f77249470eb6034897d3ced011ed1df37af5e1db01f248fba8b3cf827dd75a2b"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.3/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "0e70423131c4dd7b4aaaf2be15ff792ed4c1998605865927a72704c6ee1993e8"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19.4/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "c06a3b30fd418377ebf5bd33efd5f38e9be319dd5dbfdec81d20c59c7e43beaf"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.19/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "380582e84bc7a47870dd89b86ffe796044d942051292bc995b97bfd8161a2c41"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "516169f22510320b12934ea6189b20797c993013d813cef9caa6822544ce7df5"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.2/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "f7d0ead7376f9455fdf4f6f1d3acc4c69535ebde3cfbcb53cfcdeecd97aacbee"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.3/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "00372933c725d2953e0f3bcc1b8cfb757728c09d125ecfd07047e2046e089e6f"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.4/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2454d13df52c7fe595164d689ba488205e99ce75dc81e8353c1e6d95c2aa9e9d"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.5/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "88437f769318f6cbff44c851810fda257480974a7601b038e9cadacc0c3c7e31"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20.6/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "8c75da90bcce8d70ccaaa0a505e4c923180ecb72d53073d830e77597b8c09478"
+    },
+    {
+      "path": "multiversion/backports/1.18-1.20.6/1.20/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "cef6b821494826f6ec6250cf6063acbca580c88dbb31f423723e8d5351903ae3"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "161d9296610733428189ef73e734d788c6c3fc7eeeb746da0a027801173e3182"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.2/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "b929cc1ae61e16d7f4b9580ebe902b60248c3d1274e999e851fce7c7256c7c03"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.3/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "9ff780706a2ddb9e5698ea89d97477562fd5ac4e36d11e94acd49bfda943c0e1"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21.4/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "ba95421e8c43aa1e5d3b4d25b3f71d87cf4fdc99a937b0090959b4879f6d758e"
+    },
+    {
+      "path": "multiversion/backports/1.21-1.21.4/1.21/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "f8188b6a6673ad1e12d808ff81913a5f851aab4eb98809e5f06c3fdd6f02ffcb"
+    },
+    {
+      "path": "multiversion/backports/1.21.10/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/backports/1.21.5/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/backports/1.21.6/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/backports/1.21.7/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/backports/1.21.8/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/backports/1.21.9/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/native/26.1.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/native/26.1.2/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/native/26.1/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/native/26.2/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/native/26.3/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "multiversion/native/26.4/tabbuso/src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    },
+    {
+      "path": "src/main/java/au/magg/tabbuso/TabConfigFile.java",
+      "sha256": "2b8da51f5b4f3b85f7e470949d0e3833804e2e9afe1b2f8659c23dbcdae9108c"
+    }
+  ]
+}
