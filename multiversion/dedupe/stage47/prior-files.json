@@ -1,0 +1,20 @@
+{
+  "build-universal.gradle": "9e8da444bf245d02b2bfd628cb73c1b93979d51a690b760a56990b13c419fd4f",
+  "gradle.properties": "d05b59bd0d333b06cfc54df6ddaee6f1ef49d4c30d8ab493bc569bc874024bd9",
+  "multiversion/dedupe/BUILD.md": "fd08bf023b033aad76773a5dc7fb2fb90092c1665ea13aaae3dd5db5c06c3292",
+  "multiversion/dedupe/build-inputs/checkpoint-entries.json": "c868af230f861d93536e8e52e7e899aff20ed1e58ff8995749371f257bffbc46",
+  "multiversion/dedupe/repository-build.py": "177c5c9610554237d01e2706b842e454f1d11c5317805e8bd51eb363779c8c1f",
+  "multiversion/dedupe/core/TabSamplePreview.java": "62f150ace516851b28d85d7bd19d9fd414807750a9080e4ad5c5dea5fb19b83c",
+  "multiversion/dedupe/stage46/Adaptive46.java": "9fc28e6cb2bfaa15bd45b8b4b76a3a8f0f63b8602498ccfba497df9d37e525a4",
+  "multiversion/dedupe/stage46/Extract46.java": "ea9c1b0ef550b8af1e548d730960895452de0e48dc0e82034b61d7c1e49265ba",
+  "multiversion/dedupe/stage46/PreviewTest46.java": "adb6e560e27f2eb849f284157e2383b8209b56df99566d75bd286a29c96842c0",
+  "multiversion/dedupe/stage46/benchmarks.json": "8f359b92abcaf1fbbc0a8f32bcf837b950926602301b994b2aa1768a3fde40dc",
+  "multiversion/dedupe/stage46/build43.py": "77faa23f88f3fb14772d4e193a929f4aaf8686065306fdad8d8b900e5ba70f42",
+  "multiversion/dedupe/stage46/build46.py": "78ab5e15a29f5949ab3a2f86e258738eff39a2d236ff43a0d068adb272fa8774",
+  "multiversion/dedupe/stage46/matrix.json": "a98dee2bce38f8bf3818e58b42cb5b78e8bd05887cd306e711a1dbe91cfc1243",
+  "multiversion/dedupe/stage46/patchrepo.py": "98338ff6b2dc398edb910ee23eca188740eda0fa48086237a5b5b3f324a744ba",
+  "multiversion/dedupe/stage46/render46.py": "6388c218c54836cb4cb0e68b1762632025ce32d4b861075e0fe95d6d660f3baa",
+  "multiversion/dedupe/stage46/stage.py": "eda319c8b90ad2746f0d376f4936b82827a1ef442dcf1d6f1b61951045ba8ef4",
+  "multiversion/dedupe/stage46/test.py": "51a4a25bba9b40bf8aa9988761d6d00e17c4259ccbbbf432611af0ea51a7a02b",
+  "multiversion/dedupe/stage46/validate.py": "4fd8cb90ac8822d843067ae75ef1d112240a0e9bbd97148099550429627307ee"
+}

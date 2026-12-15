@@ -82,7 +82,7 @@ public final class Relocate41 {
                 }
             }
         }
-        if(!bench&&removed!=797) throw new IllegalStateException("Expected 797 removed, got "+removed);
+        if(!bench&&removed!=784) throw new IllegalStateException("Expected 784 removed, got "+removed);
         System.out.println("REMOVED="+removed+" CHANGED="+changed+" ADDED="+added);
     }
 }

@@ -1,0 +1,8 @@
+{
+  "au/magg/tabbuso/bootstrap/ClientBootstrap.class": "4dfb2be16c8d7784fe74dd294421de3ab077c49e7d88713d9a83994caa6457df",
+  "au/magg/tabbuso/bootstrap/MixinSelector.class": "40201daad6da4b8ac87b540fc41eb2f66161306b23de03b332c9ae05e1b4baf6",
+  "au/magg/tabbuso/bootstrap/VersionGate.class": "668cc927bc85c7e9309d643e914c469bfe6febfac1646cef4cdb38d0a2051308",
+  "au/magg/tabbuso/mixin/IntermediaryTitleProbeMixin.class": "c8567c4e2a5dcc21378dc641e907284f9c56309f0a285bc4deaec5e486eb4610",
+  "au/magg/tabbuso/mixin/LegacyTitleProbeMixin0.class": "4a7e2b04a9a3bcf8df88215e963e697477b2ec5d2670abd489661d4eab5f727e",
+  "au/magg/tabbuso/mixin/NativeTitleProbeMixin.class": "f775c7d95a73200aef964b4c623d95797840eea26d9f84eac026843e17a6cdd4"
+}

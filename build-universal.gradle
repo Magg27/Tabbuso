@@ -30,7 +30,7 @@ def allowCoreChanges = providers.gradleProperty('tabbusoAllowCoreChanges').map {
 
 tasks.register('universalJar', Exec) {
     group = 'build'
-    description = 'Rebuild the deduplicated universal Fabric artifact from the pinned renderer input and shared Java sources.'
+    description = 'Rebuild the deduplicated universal Fabric artifact from all renderer sources and shared Java sources.'
     workingDir rootDir
     outputs.file(outputJar)
     outputs.upToDateWhen { false }
@@ -39,7 +39,7 @@ tasks.register('universalJar', Exec) {
         if (JavaVersion.current().majorVersion != '25') {
             throw new GradleException('Run Gradle using JDK 25.')
         }
-        if (project.version.toString() != '1.3.0-test.37') {
+        if (project.version.toString() != '1.3.0-test.40') {
             throw new GradleException('The universal build checkpoint must be updated before changing mod_version.')
         }
         def result = outputJar.get().asFile
