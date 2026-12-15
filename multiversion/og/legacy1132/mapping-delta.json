@@ -1,0 +1,510 @@
+{
+  "yarn_sha256": "ef2ddfd186329a9f65d00f9667bf86b6d97ae426842a03a9e3d35aa773cfa0c5",
+  "intermediary_sha256": "daea1ea35ffb522fe1e9cc39bb18af42a88482374b269d72c10ecd54e8f44104",
+  "result_sha256": "09849d365c76b133295ec6637d29ccbcb527e4cada28f16ade4761e663e1d9b7",
+  "class_names": {
+    "net/minecraft/class_1156": "net/minecraft/world/level/LevelSettings",
+    "net/minecraft/class_1157": "net/minecraft/world/level/GameType",
+    "net/minecraft/class_1160": "net/minecraft/world/level/LevelType",
+    "net/minecraft/class_1442": "net/minecraft/ChatFormatting",
+    "net/minecraft/class_1467": "net/minecraft/world/scores/Objective",
+    "net/minecraft/class_1471": "net/minecraft/world/scores/Scoreboard",
+    "net/minecraft/class_1473": "net/minecraft/world/scores/criteria/ObjectiveCriteria",
+    "net/minecraft/class_1473$class_4104": "net/minecraft/world/scores/criteria/ObjectiveCriteria$RenderType",
+    "net/minecraft/class_1600": "net/minecraft/client/Minecraft",
+    "net/minecraft/class_1600$1": "net/minecraft/client/Minecraft$1",
+    "net/minecraft/class_1600$2": "net/minecraft/client/Minecraft$2",
+    "net/minecraft/class_1653": "net/minecraft/resources/ResourceLocation",
+    "net/minecraft/class_1653$class_3346": "net/minecraft/resources/ResourceLocation$class_3346",
+    "net/minecraft/class_1845": "net/minecraft/client/multiplayer/ClientPacketListener",
+    "net/minecraft/class_1845$1": "net/minecraft/client/multiplayer/ClientPacketListener$1",
+    "net/minecraft/class_1845$2": "net/minecraft/client/multiplayer/ClientPacketListener$2",
+    "net/minecraft/class_1862": "com/mojang/blaze3d/pipeline/RenderTarget",
+    "net/minecraft/class_1982": "net/minecraft/network/chat/Component",
+    "net/minecraft/class_1982$1": "net/minecraft/network/chat/Component$1",
+    "net/minecraft/class_1982$class_1983": "net/minecraft/network/chat/Component$Serializer",
+    "net/minecraft/class_1989": "net/minecraft/network/chat/TextComponent",
+    "net/minecraft/class_2308": "net/minecraft/client/gui/components/PlayerTabOverlay",
+    "net/minecraft/class_2308$1": "net/minecraft/client/gui/components/PlayerTabOverlay$1",
+    "net/minecraft/class_2308$class_2309": "net/minecraft/client/gui/components/PlayerTabOverlay$EntryOrderComparator",
+    "net/minecraft/class_2346": "net/minecraft/client/multiplayer/PlayerInfo",
+    "net/minecraft/class_2346$1": "net/minecraft/client/multiplayer/PlayerInfo$1",
+    "net/minecraft/class_2520": "com/mojang/blaze3d/vertex/DefaultVertexFormat",
+    "net/minecraft/class_2522": "com/mojang/blaze3d/vertex/VertexFormat",
+    "net/minecraft/class_2522$1": "com/mojang/blaze3d/vertex/VertexFormat$1",
+    "net/minecraft/class_327": "net/minecraft/client/KeyMapping",
+    "net/minecraft/class_370": "net/minecraft/client/gui/Font",
+    "net/minecraft/class_370$1": "net/minecraft/client/gui/Font$1",
+    "net/minecraft/class_370$class_4118": "net/minecraft/client/gui/Font$class_4118",
+    "net/minecraft/class_371": "net/minecraft/client/gui/Gui",
+    "net/minecraft/class_372": "net/minecraft/client/gui/GuiComponent",
+    "net/minecraft/class_4117": "com/mojang/blaze3d/platform/Window",
+    "net/minecraft/class_520": "com/mojang/blaze3d/vertex/BufferBuilder",
+    "net/minecraft/class_520$1": "com/mojang/blaze3d/vertex/BufferBuilder$1",
+    "net/minecraft/class_520$class_2394": "com/mojang/blaze3d/vertex/BufferBuilder$DrawArrayParameters",
+    "net/minecraft/class_533": "com/mojang/blaze3d/vertex/Tesselator",
+    "net/minecraft/class_624": "net/minecraft/client/gui/screens/TitleScreen",
+    "net/minecraft/class_624$1": "net/minecraft/client/gui/screens/TitleScreen$1",
+    "net/minecraft/class_624$2": "net/minecraft/client/gui/screens/TitleScreen$2",
+    "net/minecraft/class_624$3": "net/minecraft/client/gui/screens/TitleScreen$3",
+    "net/minecraft/class_624$4": "net/minecraft/client/gui/screens/TitleScreen$4",
+    "net/minecraft/class_624$5": "net/minecraft/client/gui/screens/TitleScreen$5",
+    "net/minecraft/class_624$6": "net/minecraft/client/gui/screens/TitleScreen$6",
+    "net/minecraft/class_624$7": "net/minecraft/client/gui/screens/TitleScreen$7",
+    "net/minecraft/class_624$8": "net/minecraft/client/gui/screens/TitleScreen$8",
+    "net/minecraft/class_705": "net/minecraft/network/protocol/game/ClientboundPlayerInfoPacket",
+    "net/minecraft/class_705$1": "net/minecraft/network/protocol/game/ClientboundPlayerInfoPacket$1",
+    "net/minecraft/class_705$class_2578": "net/minecraft/network/protocol/game/ClientboundPlayerInfoPacket$Action",
+    "net/minecraft/class_705$class_2579": "net/minecraft/network/protocol/game/ClientboundPlayerInfoPacket$PlayerUpdate"
+  },
+  "members": [
+    [
+      "net/minecraft/class_1156",
+      "m",
+      "()Lnet/minecraft/class_1156;",
+      "method_3755",
+      "enableSinglePlayerCommands"
+    ],
+    [
+      "net/minecraft/class_1442",
+      "m",
+      "(Ljava/lang/String;)Ljava/lang/String;",
+      "method_5488",
+      "stripFormatting"
+    ],
+    [
+      "net/minecraft/class_1467",
+      "m",
+      "()Lnet/minecraft/class_1473$class_4104;",
+      "method_9351",
+      "getRenderType"
+    ],
+    [
+      "net/minecraft/class_1471",
+      "m",
+      "(I)Lnet/minecraft/class_1467;",
+      "method_4875",
+      "getDisplayObjective"
+    ],
+    [
+      "net/minecraft/class_1471",
+      "m",
+      "(Ljava/lang/String;)Lnet/minecraft/class_1467;",
+      "method_4888",
+      "getObjective"
+    ],
+    [
+      "net/minecraft/class_1471",
+      "m",
+      "(Ljava/lang/String;Lnet/minecraft/class_1467;)Lnet/minecraft/class_1469;",
+      "method_4882",
+      "getOrCreatePlayerScore"
+    ],
+    [
+      "net/minecraft/class_1471",
+      "m",
+      "(Ljava/lang/String;Lnet/minecraft/class_1467;)Z",
+      "method_9360",
+      "hasPlayerScore"
+    ],
+    [
+      "net/minecraft/class_1532",
+      "m",
+      "(Lnet/minecraft/class_1653;)V",
+      "method_5847",
+      "bind"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "f",
+      "Ljava/io/File;",
+      "field_3762",
+      "gameDirectory"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "f",
+      "Lnet/minecraft/class_370;",
+      "field_3814",
+      "font"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "f",
+      "Lnet/minecraft/class_371;",
+      "field_3820",
+      "gui"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "f",
+      "Lnet/minecraft/class_388;",
+      "field_3816",
+      "screen"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "f",
+      "Lnet/minecraft/class_4117;",
+      "field_19944",
+      "window"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "f",
+      "Lnet/minecraft/class_478;",
+      "field_3803",
+      "level"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "f",
+      "Z",
+      "field_3797",
+      "isLocalServer"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "f",
+      "Z",
+      "field_6269",
+      "ON_OSX"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "m",
+      "()I",
+      "method_2920",
+      "maxSupportedTextureSize"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "m",
+      "()Lnet/minecraft/class_1845;",
+      "method_2960",
+      "getConnection"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "m",
+      "()Lnet/minecraft/class_1862;",
+      "method_6633",
+      "getMainRenderTarget"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "m",
+      "()Z",
+      "method_2907",
+      "isLocalServer"
+    ],
+    [
+      "net/minecraft/class_1600",
+      "m",
+      "(Ljava/lang/String;Ljava/lang/String;Lnet/minecraft/class_1156;)V",
+      "method_6636",
+      "selectLevel"
+    ],
+    [
+      "net/minecraft/class_1845",
+      "m",
+      "()Lcom/mojang/brigadier/CommandDispatcher;",
+      "method_18963",
+      "getCommands"
+    ],
+    [
+      "net/minecraft/class_1845",
+      "m",
+      "()Ljava/util/Collection;",
+      "method_9656",
+      "getOnlinePlayers"
+    ],
+    [
+      "net/minecraft/class_1845",
+      "m",
+      "()Lnet/minecraft/class_1957;",
+      "method_6841",
+      "getConnection"
+    ],
+    [
+      "net/minecraft/class_1862",
+      "f",
+      "I",
+      "field_7986",
+      "frameBufferId"
+    ],
+    [
+      "net/minecraft/class_1862",
+      "f",
+      "I",
+      "field_7987",
+      "colorTextureId"
+    ],
+    [
+      "net/minecraft/class_1862",
+      "m",
+      "()V",
+      "method_6890",
+      "destroyBuffers"
+    ],
+    [
+      "net/minecraft/class_1862",
+      "m",
+      "(I)V",
+      "method_6892",
+      "setFilterMode"
+    ],
+    [
+      "net/minecraft/class_1862",
+      "m",
+      "(Z)V",
+      "method_6894",
+      "bindWrite"
+    ],
+    [
+      "net/minecraft/class_1982",
+      "m",
+      "()Ljava/lang/String;",
+      "method_7472",
+      "getColoredString"
+    ],
+    [
+      "net/minecraft/class_2308",
+      "f",
+      "Lcom/google/common/collect/Ordering;",
+      "field_10400",
+      "PLAYER_ORDERING"
+    ],
+    [
+      "net/minecraft/class_2308",
+      "f",
+      "Lnet/minecraft/class_1600;",
+      "field_10401",
+      "minecraft"
+    ],
+    [
+      "net/minecraft/class_2308",
+      "m",
+      "()V",
+      "method_9519",
+      "reset"
+    ],
+    [
+      "net/minecraft/class_2308",
+      "m",
+      "(IIILnet/minecraft/class_2346;)V",
+      "method_9520",
+      "renderPingIcon"
+    ],
+    [
+      "net/minecraft/class_2308",
+      "m",
+      "(Lnet/minecraft/class_2346;)Lnet/minecraft/class_1982;",
+      "method_9523",
+      "getNameForDisplay"
+    ],
+    [
+      "net/minecraft/class_2308",
+      "m",
+      "(Z)V",
+      "method_9525",
+      "setVisible"
+    ],
+    [
+      "net/minecraft/class_2346",
+      "f",
+      "Ljava/util/Map;",
+      "field_13409",
+      "textureLocations"
+    ],
+    [
+      "net/minecraft/class_2346",
+      "f",
+      "Z",
+      "field_10597",
+      "pendingTextures"
+    ],
+    [
+      "net/minecraft/class_2346",
+      "m",
+      "()Lnet/minecraft/class_1653;",
+      "method_9688",
+      "getSkinLocation"
+    ],
+    [
+      "net/minecraft/class_2346",
+      "m",
+      "(Lnet/minecraft/class_1982;)V",
+      "method_9678",
+      "setTabListDisplayName"
+    ],
+    [
+      "net/minecraft/class_2403",
+      "m",
+      "(FFF)V",
+      "method_9800",
+      "scalef"
+    ],
+    [
+      "net/minecraft/class_2403",
+      "m",
+      "(FFF)V",
+      "method_9816",
+      "translatef"
+    ],
+    [
+      "net/minecraft/class_2403",
+      "m",
+      "(FFFF)V",
+      "method_9825",
+      "color4f"
+    ],
+    [
+      "net/minecraft/class_2520",
+      "f",
+      "Lnet/minecraft/class_2522;",
+      "field_11210",
+      "POSITION_TEX_COLOR"
+    ],
+    [
+      "net/minecraft/class_327",
+      "f",
+      "Z",
+      "field_908",
+      "isDown"
+    ],
+    [
+      "net/minecraft/class_327",
+      "m",
+      "()Z",
+      "method_6619",
+      "isDown"
+    ],
+    [
+      "net/minecraft/class_347",
+      "f",
+      "Lnet/minecraft/class_327;",
+      "field_942",
+      "keyPlayerList"
+    ],
+    [
+      "net/minecraft/class_367",
+      "m",
+      "(IIF)V",
+      "method_18385",
+      "render"
+    ],
+    [
+      "net/minecraft/class_370",
+      "m",
+      "(Ljava/lang/String;)I",
+      "method_954",
+      "width"
+    ],
+    [
+      "net/minecraft/class_370",
+      "m",
+      "(Ljava/lang/String;FFI)I",
+      "method_18355",
+      "draw"
+    ],
+    [
+      "net/minecraft/class_370",
+      "m",
+      "(Ljava/lang/String;FFI)I",
+      "method_956",
+      "drawShadow"
+    ],
+    [
+      "net/minecraft/class_370",
+      "m",
+      "(Ljava/lang/String;I)Ljava/util/List;",
+      "method_971",
+      "split"
+    ],
+    [
+      "net/minecraft/class_371",
+      "m",
+      "()Lnet/minecraft/class_2308;",
+      "method_9438",
+      "getTabList"
+    ],
+    [
+      "net/minecraft/class_372",
+      "m",
+      "(IIFFIIFF)V",
+      "method_6674",
+      "blit"
+    ],
+    [
+      "net/minecraft/class_4117",
+      "m",
+      "()D",
+      "method_18325",
+      "getGuiScale"
+    ],
+    [
+      "net/minecraft/class_4117",
+      "m",
+      "()I",
+      "method_18317",
+      "getWidth"
+    ],
+    [
+      "net/minecraft/class_4117",
+      "m",
+      "()I",
+      "method_18318",
+      "getHeight"
+    ],
+    [
+      "net/minecraft/class_4117",
+      "m",
+      "()I",
+      "method_18321",
+      "getGuiScaledWidth"
+    ],
+    [
+      "net/minecraft/class_4117",
+      "m",
+      "()I",
+      "method_18322",
+      "getGuiScaledHeight"
+    ],
+    [
+      "net/minecraft/class_518",
+      "m",
+      "(Ljava/lang/String;)V",
+      "method_9720",
+      "chat"
+    ],
+    [
+      "net/minecraft/class_520",
+      "m",
+      "()V",
+      "method_9750",
+      "endVertex"
+    ],
+    [
+      "net/minecraft/class_520",
+      "m",
+      "(DD)Lnet/minecraft/class_520;",
+      "method_9728",
+      "uv"
+    ],
+    [
+      "net/minecraft/class_533",
+      "m",
+      "()Lnet/minecraft/class_520;",
+      "method_9928",
+      "getBuilder"
+    ],
+    [
+      "net/minecraft/class_533",
+      "m",
+      "()V",
+      "method_9927",
+      "end"
+    ]
+  ]
+}

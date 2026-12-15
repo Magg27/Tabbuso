@@ -1,0 +1,16 @@
+plugins {
+    id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+    id "legacy-looming" version "${loom_version}"
+}
+group = 'au.magg'
+version = '1.3.0-test.54-pilot'
+base { archivesName = 'Tabbuso-Legacy-1.7.7' }
+repositories { maven { url = 'https://maven.legacyfabric.net/' } }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.7.7'
+    mappings files('legacy-1.7.7-f8368b6c0f7f7751.jar')
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    compileOnly files('shared-core.jar')
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { options.release = 8; options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '300'] }

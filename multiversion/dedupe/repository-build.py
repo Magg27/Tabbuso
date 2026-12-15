@@ -95,15 +95,15 @@ def main():
             for n in src.namelist():
                 b=src.read(n)
                 if n=='fabric.mod.json':
-                    meta=json.loads(b);need(meta['version']=='1.3.0-test.39','Unexpected replay version');meta['version']='1.3.0-test.40';b=(json.dumps(meta,indent=2)+'\n').encode()
+                    meta=json.loads(b);need(meta['version']=='1.3.0-test.39','Unexpected replay version');meta['version']='1.3.0-test.41';meta['depends']['fabricloader']='>=0.19.5';b=(json.dumps(meta,indent=2)+'\n').encode()
                 i=zipfile.ZipInfo(n,(1980,1,1,0,0,0));i.create_system=3;i.compress_type=8;dst.writestr(i,b,compresslevel=9)
         expected_final=json.loads((DEDUP/'source50/final-entries.json').read_text())
         need(set(entries(final))==set(expected_final),'Final source-built inventory mismatch')
         if not a.allow_core_changes:need(entries(final)==expected_final,'Source-built final differs from tested Stage 49 entries')
         with zipfile.ZipFile(final) as z:
-            meta=json.loads(z.read('fabric.mod.json'));need(meta['version']=='1.3.0-test.40' and len(meta['depends']['minecraft'])==49,'Incorrect universal metadata');need(not any(n.startswith('au/magg/tabbench/') or n.endswith(('.so','.dll','.dylib')) for n in z.namelist()),'Unexpected benchmark/native payload');need(sum(n.endswith('.class') for n in z.namelist())==616,'Unexpected class count')
+            meta=json.loads(z.read('fabric.mod.json'));need(meta['version']=='1.3.0-test.41' and meta['depends']['fabricloader']=='>=0.19.5' and len(meta['depends']['minecraft'])==49,'Incorrect universal metadata');need(not any(n.startswith('au/magg/tabbench/') or n.endswith(('.so','.dll','.dylib')) for n in z.namelist()),'Unexpected benchmark/native payload');need(sum(n.endswith('.class') for n in z.namelist())==616,'Unexpected class count')
         need(final.stat().st_size<1600000,'Unexpected JAR size');os.replace(final,a.output)
-        report={'version':meta['version'],'compiler':compiler,'seed_sha256':BASE_SHA,'jar_sha256':sha(a.output),'jar_bytes':a.output.stat().st_size,'shared_member_checks':links,'checkpoint_content_verified':not a.allow_core_changes,'all_49_versions_declared':True,'minecraft_runtime_tests_performed':False,'renderer_seed_recompiled':True,'tested_stage49_sha256':'b3eaa6287c2ae567fc48b89a7b90692f12a672ee40efd95db8c1679d25bb5295','tested_stage49_archive_identical':sha(a.output)=='b3eaa6287c2ae567fc48b89a7b90692f12a672ee40efd95db8c1679d25bb5295'}
+        report={'version':meta['version'],'compiler':compiler,'seed_sha256':BASE_SHA,'jar_sha256':sha(a.output),'jar_bytes':a.output.stat().st_size,'shared_member_checks':links,'checkpoint_content_verified':not a.allow_core_changes,'all_49_versions_declared':True,'minecraft_runtime_tests_performed':False,'renderer_seed_recompiled':True,'tested_stage52_sha256':'f52e12634aa258a0a59d9e562779bd06db2521de75c8e891083a1a5c450965ff','tested_stage52_archive_identical':sha(a.output)=='f52e12634aa258a0a59d9e562779bd06db2521de75c8e891083a1a5c450965ff'}
         (a.output.parent.parent/'universal-build-manifest.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2),flush=True)
 
 if __name__=='__main__':main()

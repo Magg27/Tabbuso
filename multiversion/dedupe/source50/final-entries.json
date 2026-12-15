@@ -572,7 +572,7 @@
   "au/magg/tabbuso/v26_4/TabRenderer.class": "f346ecda2de7a0a850073810d2269b8d883c922d3b3426324ace9fbfcf54011b",
   "au/magg/tabbuso/v26_4/TabTextureCache.class": "1b03cf414eee388fc4095db5df9711687d63fd6a81ac155a582339cb3a20abea",
   "au/magg/tabbuso/v26_4/TabbusoClient.class": "56fdbb22856941b88ad498406485ef75a714c2e13ef9fb0608eaa0c2bb8e3bce",
-  "fabric.mod.json": "d8371606af3f03e19473d7881018452b027a7a334fa1c8a26ee5200db6f2b280",
+  "fabric.mod.json": "d220e92fa88a71427cf15c5c6708fb27da938aba6dfd415d32ef438bc60c7342",
   "tabbuso-backport-1.14-mixins.txt": "0e4376dedf11e0189454dcf437b154400545530c86d6165aad08e7771c0d89e9",
   "tabbuso-backport-1.14.1-mixins.txt": "0e4376dedf11e0189454dcf437b154400545530c86d6165aad08e7771c0d89e9",
   "tabbuso-backport-1.14.2-mixins.txt": "0e4376dedf11e0189454dcf437b154400545530c86d6165aad08e7771c0d89e9",

@@ -1,0 +1,48 @@
+plugins {
+    id "net.fabricmc.fabric-loom-remap" version "${loom_version}"
+    id "legacy-looming" version "${loom_version}"
+}
+group = 'au.magg'
+version = '1.3.0-test.43-pilot'
+base { archivesName = 'Tabbuso-Legacy-1.13.2' }
+repositories { maven { url = 'https://maven.legacyfabric.net/' } }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.13.2'
+    mappings files('legacy-1.13.2-gui-4ec93b4571b3e211.jar')
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    compileOnly files('shared-core.jar')
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { options.release = 8; options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '300'] }
+
+tasks.named('compileJava', JavaCompile).configure {
+    doFirst {
+        def required=['net/minecraft/client/Minecraft.class','net/minecraft/client/gui/screen/Screen.class','net/minecraft/client/gui/widget/TextFieldWidget.class','net/minecraft/client/gui/hud/ChatHud.class','net/minecraft/ChatFormatting.class','net/minecraft/client/gui/Gui.class','net/minecraft/client/multiplayer/ClientPacketListener.class'] as Set
+        def found=[] as Set
+        classpath.files.each { f ->
+            if(f.isFile() && f.name.endsWith('.jar')) new java.util.zip.ZipFile(f).withCloseable { z -> required.each { n -> if(z.getEntry(n)!=null) found.add(n) } }
+        }
+        if(found!=required) throw new GradleException('TABBUSO_MAPPING_CLASSPATH_MISSING '+(required-found))
+        def javap=javaCompiler.get().metadata.installationPath.file('bin/javap').asFile.absolutePath
+        def proc=new ProcessBuilder(javap,'-classpath',classpath.asPath,'-public','net.minecraft.client.gui.widget.TextFieldWidget').redirectErrorStream(true).start()
+        def signatures=proc.inputStream.getText('UTF-8')
+        if(proc.waitFor()!=0) throw new GradleException('TextFieldWidget inspection failed '+signatures)
+        logger.lifecycle(signatures)
+        if(!signatures.contains(' render(int, int, float);')) throw new GradleException('TABBUSO_MAPPING_CLASSPATH_MISSING TextFieldWidget.render')
+        def commandProc=new ProcessBuilder(javap,'-classpath',classpath.asPath,'-public','net.minecraft.client.multiplayer.ClientPacketListener').redirectErrorStream(true).start()
+        def commandSignatures=commandProc.inputStream.getText('UTF-8')
+        if(commandProc.waitFor()!=0 || !commandSignatures.contains(' getCommands();')) throw new GradleException('TABBUSO_MAPPING_CLASSPATH_MISSING ClientPacketListener.getCommands')
+        def options=[
+            ['int, net.minecraft.client.gui.Font, int, int, int, int','id,font,x,y,w,h'],
+            ['net.minecraft.client.gui.Font, int, int, int, int','font,x,y,w,h'],
+            ['int, net.minecraft.client.gui.Font, int, int, int, int, java.lang.String','id,font,x,y,w,h,label'],
+            ['net.minecraft.client.gui.Font, int, int, int, int, java.lang.String','font,x,y,w,h,label']
+        ]
+        def chosen=options.find { signatures.contains('public net.minecraft.client.gui.widget.TextFieldWidget('+it[0]+');') }
+        if(chosen==null) throw new GradleException('Unsupported TextFieldWidget constructor; see signatures above')
+        def factory=file('src/main/java/au/magg/tabbuso/v1_13_2/LegacyEditBoxFactory.java')
+        factory.text='package au.magg.tabbuso.v1_13_2;\nimport net.minecraft.client.gui.Font;\nimport net.minecraft.client.gui.widget.TextFieldWidget;\nfinal class LegacyEditBoxFactory { private LegacyEditBoxFactory() {} static TextFieldWidget create(int id,Font font,int x,int y,int w,int h,String label){return new TextFieldWidget('+chosen[1]+');} }\n'
+        logger.lifecycle('TABBUSO_GUI_CONSTRUCTOR '+chosen[0])
+        logger.lifecycle('TABBUSO_MAPPING_CLASSPATH_OK '+found.size()+'/'+required.size())
+    }
+}

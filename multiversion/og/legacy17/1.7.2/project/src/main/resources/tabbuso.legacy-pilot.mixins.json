@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "au.magg.tabbuso.mixin.v1_7_2",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "PlayerListProfileMixin",
+    "TabImmediateTargetMixin",
+    "TabConfigTickMixin",
+    "LegacyCommandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

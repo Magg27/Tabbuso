@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "tabbuso",
+  "name": "Tabbuso Legacy Fabric Pilot",
+  "version": "1.3.0-test.54-pilot",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "au.magg.tabbuso.v1_7_4.TabbusoClient"
+    ]
+  },
+  "mixins": [
+    "tabbuso.legacy-pilot.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "1.7.4",
+    "fabricloader": ">=0.19.5",
+    "java": ">=8"
+  }
+}
