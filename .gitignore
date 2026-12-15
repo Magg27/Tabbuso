@@ -11,3 +11,5 @@ native/target/
 /multiversion/**/*.log
 /multiversion/**/*.tar.gz
 /multiversion/**/reports/
+
+!/multiversion/dedupe/build-inputs/Tabbuso-1.3.0-test.31.jar

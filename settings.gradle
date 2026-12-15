@@ -7,3 +7,7 @@ pluginManagement {
 }
 
 rootProject.name = 'Tabbuso'
+
+if (new File(settingsDir, 'build-universal.gradle').isFile()) {
+    rootProject.buildFileName = 'build-universal.gradle'
+}

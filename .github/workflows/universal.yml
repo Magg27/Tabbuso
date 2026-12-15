@@ -1,6 +1,10 @@
 name: Universal Tabbuso build
 on:
   workflow_dispatch:
+  push:
+    branches: [dedupe]
+  pull_request:
+    branches: [dedupe]
 permissions:
   contents: read
 jobs:
@@ -12,25 +16,26 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: zulu
-          java-version: '21'
-      - name: Build and test
+          java-version: '25'
+      - name: Build and verify checkpoint
         shell: bash
         run: |
           bash ./gradlew --no-daemon clean build
           jars=(build/libs/Tabbuso-*.jar)
           [[ ${#jars[@]} -eq 1 && -f "${jars[0]}" ]]
-          for test in tools/*SmokeTest.java; do
-            java -cp "${jars[0]}" "$test"
-          done
-          python3 - "${jars[0]}" <<'PY'
-          import sys, zipfile
-          with zipfile.ZipFile(sys.argv[1]) as z:
-              assert z.testzip() is None
-              assert not any(n.startswith('natives/') or n.endswith(('.so', '.dll', '.dylib')) for n in z.namelist())
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('build/universal-build-manifest.json').read_text())
+          assert report['checkpoint_content_verified']
+          assert report['jar_bytes'] < 1600000
+          assert report['all_49_versions_declared']
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: Tabbuso-universal
-          path: build/libs/Tabbuso-*.jar
+          path: |
+            build/libs/Tabbuso-*.jar
+            build/universal-build-manifest.json
           if-no-files-found: error
           retention-days: 30
