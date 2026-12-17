@@ -78,3 +78,21 @@ tasks.register('universalJar', Exec) {
 
 tasks.named('assemble') { dependsOn tasks.named('universalJar') }
 tasks.named('check') { dependsOn tasks.named('universalJar') }
+
+tasks.register('distributionJars', Exec) {
+    group = 'build'
+    description = 'Package the verified universal JAR for Fabric, Legacy Fabric, Quilt and NeoForge.'
+    dependsOn tasks.named('universalJar')
+    workingDir rootDir
+    inputs.file(outputJar)
+    inputs.file(file('multiversion/distributions/split.py'))
+    outputs.dir(layout.buildDirectory.dir('libs/distributions'))
+    outputs.upToDateWhen { false }
+    doFirst {
+        def cmd = System.getenv('TABBUSO_USE_UV') == '1' ? ['uv', 'run', '--offline', '--no-project', 'python'] : ['python3']
+        cmd += [file('multiversion/distributions/split.py').absolutePath,
+                outputJar.get().asFile.absolutePath,
+                layout.buildDirectory.dir('libs/distributions').get().asFile.absolutePath]
+        commandLine cmd
+    }
+}

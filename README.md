@@ -35,6 +35,23 @@ TABBUSO_USE_UV=1 bash ./gradlew universalJar
 
 The output is `build/libs/Tabbuso-1.7.2-26.4-1.3.0.jar`.
 
+For loader-specific distributions, build with:
+
+```bash
+TABBUSO_USE_UV=1 bash ./gradlew distributionJars
+```
+
+The four JARs are written to `build/libs/distributions/`. Use only the JAR matching your loader:
+
+| Loader | Supported Minecraft releases |
+| --- | --- |
+| Legacy Fabric | 1.7.2–1.13.2 (selected releases) |
+| Fabric | 1.14–26.4 |
+| Quilt | 1.14.4–26.3 (compatible releases) |
+| NeoForge | 1.20.2–26.4 |
+
+The distribution manifest lists the exact supported versions and file hashes. The universal JAR remains available for direct installation. The splitter is pinned to the verified 1.3.0 universal artifact.
+
 ## Configuration
 
 Tabbuso can be configured through Mod Menu or by using `/tabbuso config` in-game.
