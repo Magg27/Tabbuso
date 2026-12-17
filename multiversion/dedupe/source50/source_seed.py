@@ -1,6 +1,8 @@
 import concurrent.futures,hashlib,json,os,re,shutil,subprocess,sys,time,zipfile,tempfile,urllib.request,urllib.parse
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parents[1]))
+from resource_scheduler import Scheduler
 SPEC=json.loads((HERE/'versions.json').read_text())
 RES=json.loads((HERE/'seed-resources.json').read_text())
 BOOT=json.loads((HERE/'bootstrap-hashes.json').read_text())
@@ -141,7 +143,7 @@ def build_seed(repo,jdk):
             data={p.relative_to(classes).as_posix():p.read_bytes() for p in classes.rglob('*.class')}
         else:
             prepare_gradle(repo,dest,v,mappings)
-            cmd=['bash','./gradlew','--no-daemon','--console=plain','--max-workers=2','-Dorg.gradle.java.installations.paths='+str(jdk),'-Dorg.gradle.java.installations.auto-download=false','remapJar']
+            cmd=['bash','./gradlew','--no-daemon','--console=plain','--max-workers='+os.environ.get('TABBUSO_FABRIC_WORKERS','2'),'-Dorg.gradle.java.installations.paths='+str(jdk),'-Dorg.gradle.java.installations.auto-download=false','remapJar']
             if os.environ.get('TABBUSO_BUILD_OFFLINE')=='1':cmd.insert(2,'--offline')
             command(cmd,folder/'compile.log',cwd=dest,env=env)
             need('Cannot remap ' not in (folder/'compile.log').read_text(errors='replace'),'Unresolved remapping '+v)
@@ -157,25 +159,15 @@ def build_seed(repo,jdk):
         shutil.rmtree(dest)
         emit(v,'compiled and matched Stage 48',len(data),'classes')
         return v,data,'compiled'
-    def ram():
-        return int(re.search(r'^MemAvailable:\s+(\d+)',Path('/proc/meminfo').read_text(),re.M)[1])//1024
-    jobs=int(os.environ.get('TABBUSO_SOURCE_JOBS','4'));need(1<=jobs<=4,'Source build jobs must be 1–4')
-    jobs=min(jobs,max(1,len(os.sched_getaffinity(0))//3))
-    rebuilt=dict(bootstrap_data);queue=list(SPEC);pending={}
+    scheduler=Scheduler('fabric-source50','build','TABBUSO_SOURCE_JOBS');os.environ['TABBUSO_FABRIC_WORKERS']=str(scheduler.workers)
+    rebuilt=dict(bootstrap_data)
     result['status']='compiling';writejson(mp,result)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        while queue or pending:
-            while queue and len(pending)<jobs and ram()>=11264:
-                v=queue.pop(0);pending[pool.submit(compile_one,v)]=v;time.sleep(.2)
-            if not pending:raise RuntimeError('Insufficient RAM to compile remaining versions')
-            done,_=concurrent.futures.wait(pending,timeout=3,return_when=concurrent.futures.FIRST_COMPLETED)
-            for f in done:
-                v=pending.pop(f)
-                try:
-                    _,data,kind=f.result();need(not set(data)&set(rebuilt),'Duplicate rebuilt classes '+v);rebuilt.update(data);result['results'][v]={'status':kind,'classes':len(data)}
-                except Exception as e:
-                    result['results'][v]={'status':'failed','error':str(e)};writejson(mp,result);raise
-                writejson(mp,result)
+    for v,f in scheduler.run(SPEC,compile_one):
+        try:
+            _,data,kind=f.result();need(not set(data)&set(rebuilt),'Duplicate rebuilt classes '+v);rebuilt.update(data);result['results'][v]={'status':kind,'classes':len(data)}
+        except Exception as e:
+            result['results'][v]={'status':'failed','error':str(e)};writejson(mp,result);raise
+        writejson(mp,result)
     need(set(rebuilt)=={n for n in ORDER if n.endswith('.class')}-set(REPLAY['missing']),'Unexpected rebuilt seed inventory')
     seed=work/'source-seed.jar'
     with zipfile.ZipFile(seed,'w',compression=8,compresslevel=9) as z:

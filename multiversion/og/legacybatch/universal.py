@@ -1,6 +1,8 @@
 import argparse,concurrent.futures,hashlib,io,json,os,re,shutil,subprocess,sys,tempfile,urllib.parse,urllib.request,zipfile
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parents[1]))
+from resource_scheduler import Scheduler
 ROOT=HERE.parents[2]
 BASE='d9aa6ea75c29a7c12744edd3944e9e2be92fe12ff9655c10181ac38d29d6077a'
 VERSION='1.3.0-test.46'
@@ -95,7 +97,7 @@ def build_project(root,jdk,base,v,kind,work,preferred,templates=HERE):
     if kind=='project':pack(p/'shared-core.jar',{n:b for n,b in readzip(base).items() if n.startswith('au/magg/tabbuso/core/') and n.endswith('.class')})
     env=os.environ.copy();env.update(JAVA_HOME=str(jdk),PATH=str(jdk/'bin')+os.pathsep+env['PATH']);log=work/(v+'-'+kind+'.log')
     for refresh in (False,True):
-        cmd=['bash','./gradlew','--no-daemon','--console=plain','--max-workers=2']+(['--refresh-dependencies'] if refresh else [])+['compileJava','remapJar']
+        cmd=['bash','./gradlew','--no-daemon','--console=plain','--max-workers='+os.environ.get('TABBUSO_FABRIC_WORKERS','2')]+(['--refresh-dependencies'] if refresh else [])+['compileJava','remapJar']
         with log.open('a') as f:rc=subprocess.run(cmd,cwd=p,env=env,stdout=f,stderr=subprocess.STDOUT).returncode
         if rc==0:break
     need(rc==0,'Compilation failed '+v+' '+kind+'; see '+str(log));jars=[x for x in (p/'build/libs').glob('*.jar') if not x.name.endswith(('-dev.jar','-sources.jar'))];need(len(jars)==1,'Expected one remapped JAR');return jars[0]
@@ -107,9 +109,11 @@ def main():
     out=a.output.resolve();root=ROOT;need(re.match(r'javac 25(?:[.\s]|$)',subprocess.check_output([str(a.jdk/'bin/javac'),'-version'],text=True,stderr=subprocess.STDOUT)),'JDK 25 required');out.parent.mkdir(parents=True,exist_ok=True)
     base=out.parent.parent/'og60-base/libs/Tabbuso-1.3.0-test.44.jar';base.parent.mkdir(parents=True,exist_ok=True)
     subprocess.run([sys.executable,str(HERE.parent/'legacy1132/universal.py'),'--jdk',str(a.jdk),'--asm',a.asm,'--brigadier',a.brigadier,'--output',str(base)],check=True);need(sha(base.read_bytes())==BASE,'Stage 57 base build mismatch');pref=preferred_members()
-    work=Path(tempfile.mkdtemp(prefix='og60-',dir=out.parent.parent));jobs=int(os.environ.get('TABBUSO_STAGE60_BUILD_JOBS','2'));need(1<=jobs<=4,'Invalid build jobs')
-    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        futures={v:pool.submit(build_project,root,a.jdk,base,v,'project',work,pref) for v in TARGETS};ports={v:f.result() for v,f in futures.items()}
+    work=Path(tempfile.mkdtemp(prefix='og60-',dir=out.parent.parent));scheduler=Scheduler(HERE.name,'build','TABBUSO_STAGE60_BUILD_JOBS');os.environ['TABBUSO_FABRIC_WORKERS']=str(scheduler.workers)
+    ports={}
+    for v,f in scheduler.run(TARGETS,lambda v:build_project(root,a.jdk,base,v,'project',work,pref)):
+        ports[v]=f.result()
+    ports={v:ports[v] for v in TARGETS}
     sys.path.insert(0,str(root/'multiversion/dedupe'));from source50.source_seed import fetch
     loader=fetch('net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar','d0c5a082e07410aaff9de7ab196aa6b4236002870f9ba3ad5c1260fcce5110ad');classes=work/'gate';classes.mkdir();subprocess.run([str(a.jdk/'bin/javac'),'--release','8','-proc:none','-cp',str(loader),'-d',str(classes),str(HERE/'VersionGate.java')],check=True)
     report=combine(base,ports,(classes/'au/magg/tabbuso/bootstrap/VersionGate.class').read_bytes(),out);(out.parent.parent/'og60-build-manifest.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2),flush=True)

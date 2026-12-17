@@ -1,0 +1,13 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.150' }
+group = 'au.magg'
+version = '1.3.0-test.60-neoforge.1'
+base { archivesName = 'Tabbuso-NeoForge-1.21' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach { javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }; options.release = 21; options.encoding = 'UTF-8' }
+tasks.withType(JavaExec).configureEach { javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.compilerArgs.add('-proc:none') }
+
+neoForge { version = '21.0.167' }
+
+tasks.named('jar', Jar) { from('LICENSE') }
+tasks.withType(Jar).configureEach { preserveFileTimestamps = false; reproducibleFileOrder = true }

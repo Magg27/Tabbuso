@@ -1,0 +1,2 @@
+pluginManagement { repositories { gradlePluginPortal(); maven { url = uri('https://maven.neoforged.net/releases') } } }
+rootProject.name = 'tabbuso-neoforge-1.21'

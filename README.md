@@ -1,6 +1,6 @@
 # Tabbuso
 
-Tabbuso is a highly customisable Fabric mod for Minecraft, designed to improve the functionality and performance of the player list.
+Tabbuso is a highly customisable client-side mod for Minecraft, designed to improve the functionality and performance of the player list.
 
 Tabbuso uses efficient player list processing and GPU texture caching to minimise the performance impact of displaying large numbers of players.
 
@@ -25,7 +25,15 @@ Tabbuso uses efficient player list processing and GPU texture caching to minimis
 
 Tabbuso is entirely client-side and does not require installation on the server.
 
-Tabbuso requires Fabric Loader >0.18.4 and Java 21 or newer. Fabric API and Mod Menu are not required.
+The universal build targets 73 Minecraft releases from 1.7.2 through 26.4 via Fabric or Legacy Fabric, compatible Quilt releases, and 23 NeoForge releases from 1.20.2 through 26.4. Loader and Java requirements depend on the Minecraft version. NeoForge 1.20.1 and regular Forge are not supported by this release. Quilt requires a compatible loader release. Legacy Fabric 1.7.9 may require corrected upstream intermediary mappings; see `multiversion/og/legacy179/README.md`. Fabric API and Mod Menu are not required.
+
+Build the universal JAR with JDK 25 (and Java 17/21 toolchains for the older NeoForge build plugins):
+
+```bash
+TABBUSO_USE_UV=1 bash ./gradlew universalJar
+```
+
+The output is `build/libs/Tabbuso-1.7.2-26.4-1.3.0.jar`.
 
 ## Configuration
 
